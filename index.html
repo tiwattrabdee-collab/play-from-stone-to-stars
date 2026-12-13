@@ -1,0 +1,1058 @@
+<!doctype html>
+<!-- Nova | Tiwat Labs -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#244c3c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stone to Stars"><meta name="description" content="Grow your village into a spacefaring civilization. A free browser playtest by Tiwat Labs."><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><title>From Stone to Stars · Tiwat Labs</title><style>/* Nova | Tiwat Labs */
+:root{--ink:#34443b;--paper:#faf7ef;--line:#dfdac8;--faint:#f1eddd;--muted:#586953;--edge:#b7ae90;--green:#386a53;--gold:#f9cf76;--pad:clamp(8px,2vmin,20px);--safe: max(var(--pad),env(safe-area-inset-left),env(safe-area-inset-right));font-family:ui-rounded,'Avenir Next','Thonburi','PingFang SC',system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}html,body{margin:0;overflow:hidden;width:100%;height:100%;overscroll-behavior:none;background:#aecf81}
+body.dark{--paper:#253c37;--ink:#fff7d8;--line:#54665a;--faint:#374e45;--edge:#142923;--muted:#d7e5ca}body.dark #world{filter:brightness(.68) saturate(.76) hue-rotate(28deg)}
+body.high{--green:#09432c;--edge:#3b3726}body.high button{outline:2px solid currentColor}
+#world,#hud{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hud{pointer-events:none;padding:var(--safe)}
+button,select,input,aside,#top,#dock,#tools,.hint,.home,.action{pointer-events:auto}
+button,select,input{font:inherit;font-weight:700;font-size:1rem;min-width:48px;min-height:48px;border-radius:16px;padding:8px 14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);box-shadow:0 3px var(--edge),0 5px 9px #24331c22;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;overflow-wrap:anywhere;line-height:1.25;max-width:100%;transition:transform .12s}
+input{user-select:text;width:100%;cursor:text}select{width:100%;appearance:auto}button.primary,.selected{background:var(--green);color:#fffbed;border-color:#79a583;box-shadow:0 4px #204537,0 6px 12px #192b3040}
+button.gold{background:var(--gold);color:#573a1f;box-shadow:0 4px #b07a38;border-color:#ffebac}
+button:active{transform:translateY(2px);box-shadow:none}
+@media(hover:hover){button:hover{filter:brightness(1.055);transform:translateY(-2px)}}
+button:disabled{opacity:.58;cursor:default;transform:none}
+svg{width:24px;height:24px;flex:none}b{font-weight:800}
+.home{position:absolute;inset:0 auto 0 0;width:min(49vw,630px);background:linear-gradient(90deg,#133d37b8,#173d2d88 57%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,24px);padding:var(--safe) 5vw var(--safe) var(--safe);overflow:auto}
+.logo{text-align:center;transform:rotate(-4deg);color:#fff9df;text-shadow:0 .045em #7e5228,0 .09em #294a38,0 .14em .16em #203d2ea8;font:1000 clamp(36px,min(7.1vw,10vh),100px)/.94 Georgia,serif;letter-spacing:-.068em;-webkit-text-stroke:.016em #fff3cc}
+.logo em{display:block;letter-spacing:.32em;font:900 .24em system-ui;color:#ffdc8b;text-shadow:0 2px #67441d}.logo span{font-size:1.13em;color:#ffda79;-webkit-text-stroke:.018em #fff2bf}.logo small{display:inline-block;font:bold italic .42em Georgia;letter-spacing:0;vertical-align:middle;margin-right:.18em}
+.home nav{display:grid;gap:11px;width:min(100%,318px);margin-top:10px}.home nav button{font-size:1.08rem;min-height:clamp(48px,6.8vh,64px);border-radius:21px;justify-content:flex-start;padding-left:13%;gap:16px}
+.corner{position:absolute;right:var(--safe);top:max(env(safe-area-inset-top),var(--pad));display:flex;gap:8px}
+.brand{position:absolute;right:var(--safe);bottom:var(--safe);font-size:.77rem;letter-spacing:.22em;color:white;font-weight:900;text-shadow:0 1px 4px #143f2a}
+#top,#dock,.action,.hint,#panel,#toast{background:var(--paper);border:1px solid var(--line);border-radius:23px;box-shadow:0 3px var(--edge),0 9px 20px #1b352e30}
+#top,#dock,.action{position:absolute;display:flex;gap:5px;padding:5px;max-width:calc(100% - var(--safe)*2);align-items:center;overflow:auto;scrollbar-width:none}
+#top{top:max(var(--pad),env(safe-area-inset-top));left:var(--safe);border-radius:19px}#top button,#dock button{border:0;box-shadow:none;background:transparent;padding:6px 12px;font-size:.93rem;gap:6px;flex-shrink:0}
+#top button:first-child,#dock button.active{background:var(--green);color:#fff9de;border-radius:15px}
+#top button:nth-last-child(-n+2){background:var(--faint)}#top svg{width:22px}
+#dock,.action{bottom:max(var(--pad),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content}
+#dock button{flex-direction:column;min-width:78px;gap:3px;padding:7px 16px}#dock svg{color:var(--green);width:26px;height:26px}#dock .active svg{color:#fee8b6}
+#tools{position:absolute;right:var(--safe);bottom:calc(var(--pad) + 85px);display:grid;gap:9px;max-height:calc(100% - 172px);overflow-y:auto;scrollbar-width:none;padding:3px 3px 6px}#tools button,.square{width:48px;padding:0}
+.hint{position:absolute;left:var(--safe);top:calc(max(var(--pad),env(safe-area-inset-top)) + 73px);font-size:.9rem;max-width:min(55vw,372px);text-align:left;border-radius:16px;justify-content:flex-start}.hint svg{color:#ba791b}
+#panel{position:absolute;right:var(--safe);top:max(var(--pad),env(safe-area-inset-top));bottom:max(var(--pad),env(safe-area-inset-bottom));width:min(414px,calc(100% - var(--safe)*2));overflow:auto;padding:0 17px 26px;scrollbar-width:thin}
+#panel.center{top:50%;transform:translateY(-50%);right:auto;left:50%;transform:translate(-50%,-50%);bottom:auto;width:min(460px,94vw);max-height:94%}
+header{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:13px;gap:10px}
+h2,h3,p{margin:0}h2{font-size:1.3rem}h3{font-size:1.02rem;margin:17px 0 8px}p,.muted{color:var(--muted);line-height:1.55;font-size:.94rem}p{margin:8px 0}label{display:block;margin:16px 0 8px;font-weight:700}
+.stack{display:grid;gap:11px}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0}.row>*{flex:1 1 auto}.row select{flex:1;min-width:110px}.tile{display:flex;width:100%;text-align:left;justify-content:flex-start;gap:12px;padding:8px 10px;border-radius:16px;background:var(--faint);box-shadow:0 2px var(--line);min-height:58px;margin:8px 0}
+.tile img{width:59px;height:62px;object-fit:contain}.tile small{display:block;font-weight:500;color:var(--muted);font-size:.84rem;margin-top:5px}.pill{display:inline-flex;align-items:center;gap:6px;background:var(--faint);padding:7px 11px;margin:3px;border-radius:12px;font-size:.91rem;font-weight:650}
+progress{display:block;accent-color:#60906a;width:100%;height:14px;margin:12px 0}.bad{color:#b34932}.dark .bad{color:#ffac92}
+#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:25%;text-align:center;pointer-events:none;max-width:85%;width:max-content;padding:11px 22px;font-weight:700;background:#28493f;color:#fff9e0;border:0;box-shadow:0 3px 14px #163e3444}
+#mini{width:100%;border-radius:12px;touch-action:none;image-rendering:pixelated;cursor:crosshair}
+@media(max-height:550px){.home{width:55%;padding:9px 6% 8px var(--safe);gap:5px}.home nav{gap:7px;grid-template-columns:1fr 1fr;width:min(95%,370px)}.home nav button{padding:6px;gap:5px;justify-content:center;font-size:.9rem;border-radius:15px}.home nav button:first-child{grid-column:1/-1}.logo{font-size:clamp(34px,12vh,62px)}#dock button{min-width:60px;padding:3px 9px;font-size:.83rem}#top button{padding:4px 7px;font-size:.85rem}#top,#dock{padding:3px}.hint{top:70px}#tools{bottom:76px;max-height:calc(100% - 144px)}#panel{width:min(380px,65%)}}
+@media(orientation:portrait){.home{width:100%;background:linear-gradient(#14352366,#1e452922,#163c3666);padding:20px;justify-content:space-evenly}.logo{font-size:17vw}#dock{width:96%;justify-content:space-around}#dock button{padding:4px;min-width:48px;font-size:.75rem}#top{right:var(--safe)}.action{flex-wrap:wrap;width:94%}.hint{max-width:76vw}}
+
+</style></head>
+<body><canvas id="world"></canvas><div id="hud"></div><aside id="panel" hidden></aside><div id="toast" hidden></div>
+<!--sources-->
+<script>
+// Nova | Tiwat Labs
+const ECON={food:.5,hut:2,base:200,buffer:12,days:28800,
+  demand:[6,10,21,70,146,262,298,282],cost:[1,2,3,4,5,6,7,8],difficulty:[.65,1,1.45]}
+// name, Thai, age, payload, seconds/12 cells, building material, electric, reach
+const MODES=[
+['Porter','คนขนของ',0,1,10,0,0,24],['Cart','เกวียน',1,3,10,1,0,46],
+['Shaft','เพลา',2,3,5,1,0,24],['Belt I','สายพาน I',3,5,5,2,1,32],
+['Belt II','สายพาน II',3,10,5,3,2,32],['Belt III','สายพาน III',3,20,5,5,4,32],
+['Rail','รถไฟ',3,48,12,6,3,128],['Truck','รถบรรทุก',4,15,6,3,2,80],
+['Ship','เรือ',4,80,20,3,2,160],['Pipe','ท่อ',4,30,4,2,1,90],
+['Robot','หุ่นยนต์',5,8,3,4,2,45],['Drone','โดรน',6,4,1,4,3,96],
+['Maglev','รถไฟแม่เหล็ก',6,60,5,8,5,190],['Rocket','จรวด',7,100,30,12,8,400]]
+
+</script>
+<script>
+// Nova | Tiwat Labs • age blocks, item, Thai, building, Thai, seconds, ingredients, batch
+const cookbook=`Wood ไม้ Logging_camp ลานตัดไม้ 10 -
+Stone หิน Quarry เหมืองหิน 10 -
+Food อาหาร Forager จุดหาอาหาร 15 - 2
+Fruit ผลไม้ Orchard สวนผลไม้ 9 -
+Fibre เส้นใย Flax_field ไร่ปอ 8 -
+Clay ดินเหนียว Clay_pit บ่อดิน 9 -
+Water น้ำ Well บ่อน้ำ 5 - 3
+Meat เนื้อ Hunter_lodge กระท่อมนายพราน 12 -
+Plank แผ่นไม้ Timber_yard โรงแปรรูปไม้ 10 Wood:2
+Tools เครื่องมือ Workbench โต๊ะประดิษฐ์ 20 Plank,Stone
+Cord เชือกปอ Twiner โรงฟั่น 12 Fibre:2
+Brick อิฐ Adobe_yard ลานอิฐ 12 Clay:2
+Meal เสบียง Campfire กองไฟ 10 Fruit,Meat 3
+Hide หนังดิบ Tanner โรงฟอก 14 Meat
+Basket ตะกร้า Weaver โรงทอ 12 Cord,Fibre
+Food อาหาร Campfire กองไฟ 8 Fruit,Water 4
+#
+Copper ทองแดง Copper_mine เหมืองทองแดง 10 - 2
+Tin ดีบุก Tin_mine เหมืองดีบุก 11 -
+Grain ธัญพืช Farm ไร่นา 12 Water 4
+Charcoal ถ่านไม้ Kiln เตาถ่าน 10 Wood 2
+Bronze สำริด Foundry โรงหลอม 15 Copper:2,Tin,Charcoal 3
+Pottery เครื่องปั้น Potter โรงปั้น 12 Clay,Charcoal 2
+Milk นม Pasture คอกสัตว์ 10 Grain,Water 2
+Cloth ผ้า Loom กี่ทอผ้า 14 Fibre:2 2
+Wheel ล้อ Wheelwright โรงทำล้อ 15 Plank,Bronze 2
+Leather หนัง Leatherworks โรงหนัง 14 Hide,Water 2
+Cart เกวียน Wainwright โรงเกวียน 18 Wheel:2,Plank 2
+Tile กระเบื้อง Tile_kiln เตากระเบื้อง 10 Clay,Water 3
+Cheese ชีส Dairy โรงนม 12 Milk:2
+Axe ขวาน Toolsmith โรงเครื่องมือ 12 Bronze,Wood
+Food อาหาร Farm ไร่นา 8 Grain,Milk 6
+Tools เครื่องมือ Toolsmith โรงเครื่องมือ 10 Bronze,Plank 3
+#
+Iron เหล็ก Iron_mine เหมืองเหล็ก 12 - 3
+Coal ถ่านหิน Colliery เหมืองถ่านหิน 10 - 3
+Flour แป้ง Flour_mill โรงโม่ 10 Grain 3
+Paper กระดาษ Paper_mill โรงกระดาษ 12 Wood,Water 3
+Gear เฟือง Forge โรงตีเหล็ก 12 Iron,Coal 3
+Rope เชือก Ropewalk โรงเชือก 10 Fibre:2 3
+Shaft เพลา Lathe โรงกลึง 15 Gear,Plank 2
+Parts ชิ้นส่วน Mechanics โรงกลไก 14 Gear,Shaft 3
+Book หนังสือ Scriptorium โรงคัดลอก 14 Paper:2,Leather 2
+Glass กระจก Glassworks โรงแก้ว 12 Stone,Coal 3
+Bread ขนมปัง Bakery ร้านขนมปัง 10 Flour,Water 4
+Nail ตะปู Forge โรงตีเหล็ก 6 Iron 5
+Beam คาน Sawmill โรงเลื่อย 12 Wood:2,Nail 3
+Compass เข็มทิศ Navigator บ้านนักเดินเรือ 14 Glass,Bronze 2
+Plank แผ่นไม้ Sawmill โรงเลื่อย 6 Wood:2 3
+Food อาหาร Bakery ร้านขนมปัง 8 Bread 4
+#
+Ore สินแร่ Deep_mine เหมืองลึก 11 - 4
+Steel เหล็กกล้า Blast_furnace เตาถลุง 15 Iron:2,Coal 4
+Steam ไอน้ำ Boiler หม้อน้ำ 10 Water,Coal 5
+Engine จักรไอน้ำ Engine_shed โรงจักร 16 Steam,Steel,Gear 3
+Machine เครื่องจักร Assembly โรงประกอบ 18 Engine,Parts 3
+Rail ราง Rolling_mill โรงรีด 10 Steel,Plank 4
+Belt สายพาน Belt_mill โรงสายพาน 12 Leather,Gear 3
+Screw สกรู Press โรงปั๊ม 6 Steel 6
+Wire ลวด Wire_mill โรงดึงลวด 9 Copper 4
+Cement ปูน Cement_mill โรงปูน 14 Stone,Clay,Coal 5
+Concrete คอนกรีต Mixer โรงผสม 10 Cement,Water 4
+Carriage ตู้รถไฟ Rail_yard โรงรถไฟ 18 Rail,Machine 3
+Pump ปั๊ม Pump_shop โรงปั๊มน้ำ 14 Engine,Screw 3
+Valve วาล์ว Valve_shop โรงวาล์ว 10 Steel,Gear 4
+Iron เหล็ก Blast_furnace เตาถลุง 8 Ore,Coal 6
+Gear เฟือง Press โรงปั๊ม 8 Steel 5
+#
+Oil น้ำมันดิบ Derrick แท่นขุด 12 - 5
+Fuel เชื้อเพลิง Refinery โรงกลั่น 12 Oil:2 4
+Plastic พลาสติก Polymers โรงโพลิเมอร์ 12 Oil,Fuel 4
+Bauxite บอกไซต์ Red_mine เหมืองแดง 10 - 4
+Aluminium อะลูมิเนียม Smelter โรงอะลูมิเนียม 14 Bauxite,Coal 5
+Cable สายไฟ Cable_works โรงสายไฟ 10 Wire,Plastic 5
+Motor มอเตอร์ Motor_plant โรงมอเตอร์ 14 Cable,Steel 4
+Tyre ยาง Tyre_plant โรงยาง 10 Plastic,Fuel 4
+Car รถยนต์ Auto_plant โรงรถยนต์ 18 Motor,Tyre,Glass 4
+Turbine กังหัน Turbine_plant โรงกังหัน 18 Motor,Aluminium 3
+Plane เครื่องบิน Hangar โรงเครื่องบิน 18 Turbine,Aluminium 3
+Hull ตัวเรือ Shipyard อู่เรือ 16 Steel,Motor 3
+Uranium ยูเรเนียม Uranium_mine เหมืองยูเรเนียม 18 - 2
+Scrap เศษโลหะ Salvage ลานกู้วัสดุ 10 Car 2
+Steel เหล็กกล้า Recycler โรงรีไซเคิล 10 Scrap 1
+Glass กระจก Float_glass โรงกระจก 10 Stone,Fuel 5
+#
+Quartz ควอตซ์ Crystal_mine เหมืองผลึก 10 - 5
+Silicon ซิลิคอน Purifier โรงทำบริสุทธิ์ 12 Quartz,Water 5
+Wafer เวเฟอร์ Wafer_fab โรงเวเฟอร์ 12 Silicon 4
+Chip ชิป Chip_fab โรงชิป 14 Wafer,Copper 5
+Lithium ลิเทียม Brine_pool บ่อน้ำเกลือ 12 - 4
+Battery แบตเตอรี่ Cell_plant โรงเซลล์ 12 Lithium,Aluminium 4
+Sensor เซนเซอร์ Optics โรงเลนส์ 12 Chip,Glass 5
+Board แผงวงจร PCB_line โรงวงจร 12 Chip,Cable 4
+Computer คอมพิวเตอร์ Computing โรงคอมพิวเตอร์ 18 Board,Sensor 4
+Robot หุ่นยนต์ Robotics โรงหุ่นยนต์ 18 Computer,Motor 3
+Data ข้อมูล Data_centre ศูนย์ข้อมูล 14 Computer 6
+Arm แขนกล Arm_plant โรงแขนกล 12 Robot,Gear 4
+Panel แผงโซลาร์ Panel_line โรงแผงแสง 15 Silicon,Glass 4
+Server เซิร์ฟเวอร์ Server_rack โรงเซิร์ฟเวอร์ 14 Board,Computer 4
+Cable สายไฟ PCB_line โรงวงจร 8 Wire,Silicon 6
+Parts ชิ้นส่วน Robotics โรงหุ่นยนต์ 10 Arm,Steel 6
+#
+Graphene กราฟีน Carbon_lab แล็บคาร์บอน 12 Coal 6
+Alloy โลหะผสม Alloy_forge เตาโลหะผสม 12 Steel,Graphene 5
+Helium ฮีเลียม Gas_rig แท่นก๊าซ 16 - 5
+Cryostat ไครโอสแตต Cryogenics โรงเย็น 14 Helium,Alloy 4
+Supercoil ตัวนำยิ่งยวด Coil_lab แล็บขดลวด 16 Cryostat,Wire 5
+Core แกนปัญญา Neural_lab แล็บประสาท 15 Data,Chip 5
+Builder หุ่นก่อสร้าง Bot_foundry โรงหุ่นก่อสร้าง 16 Robot,Core 4
+Drone โดรน Drone_bay โรงโดรน 12 Core,Battery 5
+Fusion ชิ้นส่วนฟิวชัน Fusion_lab แล็บฟิวชัน 18 Supercoil,Core 4
+Lattice โครงผลึก Nano_forge เตานาโน 12 Graphene,Silicon 5
+Plasma พลาสมา Plasma_arc เตาพลาสมา 15 Helium,Fusion 5
+Optic ใยแสง Photon_lab แล็บแสง 12 Glass,Lattice 5
+Quantum ควอนตัม Quantum_lab แล็บควอนตัม 18 Core,Optic 4
+Module โมดูล Printer เครื่องพิมพ์สามมิติ 14 Builder,Alloy 5
+Machine เครื่องจักร Printer เครื่องพิมพ์สามมิติ 10 Alloy,Core 6
+Robot หุ่นยนต์ Bot_foundry โรงหุ่นก่อสร้าง 10 Alloy,Core 6
+#
+Oxygen ออกซิเจน Electrolyser โรงแยกน้ำ 12 Water 6
+Hydrogen ไฮโดรเจน Condenser โรงควบแน่น 12 Water,Helium 5
+Propellant เชื้อเพลิงอวกาศ Cryo_depot คลังเย็น 14 Oxygen,Hydrogen 5
+Thruster เครื่องขับดัน Propulsion โรงขับดัน 16 Plasma,Alloy 5
+Rocket จรวด Launchpad ฐานปล่อย 20 Thruster,Propellant,Module 3
+Satellite ดาวเทียม Satellite_bay โรงดาวเทียม 18 Computer,Optic 5
+Habitat ที่อยู่อวกาศ Habitat_dock อู่ที่พัก 18 Module,Oxygen 4
+Colony ชุดอาณานิคม Starport ท่าอวกาศ 20 Habitat,Builder 4
+Probe ยานสำรวจ Probe_lab โรงยานสำรวจ 16 Drone,Sensor 5
+Station สถานีอวกาศ Orbital_dock อู่โคจร 22 Satellite,Habitat 4
+Regolith ดินดาว Luma_mine เหมืองลูมา 12 - 6
+Stardust ผงดาว Star_mill โรงบดดาว 15 Regolith 5
+Prism ปริซึม Prism_fab โรงปริซึม 16 Stardust,Optic 5
+Beacon สัญญาณดาว Observatory หอดูดาว 20 Prism,Station 4
+Glass กระจก Star_mill โรงบดดาว 10 Regolith 6
+Core แกนปัญญา Prism_fab โรงปริซึม 12 Prism,Data 6`
+
+</script>
+<script>
+// Nova | Tiwat Labs
+const B={},R=[],I={},A=[];
+function add(id,th,age,kind,more={}){B[id]={id,th,age,kind,recipes:[],...more}}
+cookbook.split('\n#\n').forEach((s,a)=>{
+ A[a]=[]
+ s.split('\n').forEach((l,i)=>{
+ let [out,th,id,name,t,p,q]=l.split(' '),input={}
+ if(p!='-')for(let raw of p.split(',')){let [k,n]=raw.split(':');input[k]=+n||1}
+ if(!I[out]){I[out]={th,age:a,price:Math.max(1,Math.ceil((+t+Object.entries(input).reduce((s,[k,n])=>s+I[k].price*n,0))/(+q||1)))}; A[a].push(out)}
+ let r={id,age:a,input,out,t:+t,q:+q||1,index:R.length,lunar:a===7&&i>=10}
+ let kind=p==='-'?'mine':'factory'
+ if(!B[id])add(id,name,a,kind,{power:a<2?0:a===2?1:a-2,crew:a<3?1:0,lunar:r.lunar})
+ B[id].recipes.push(R.length);R.push(r)
+ })})
+for(let s of ['Hut กระท่อม 0 house','Warehouse โกดัง 0 store','Lodge ที่พักคนงาน 0 rest','Market ตลาด 1 trade','Canal คลองชลประทาน 1 irrigate','Watermill กังหันน้ำ 2 power 8 Water','Windmill กังหันลม 2 power 5','Steamworks โรงไฟไอน้ำ 3 power 20 Steam','Coal_plant โรงไฟถ่านหิน 3 power 32 Coal','Diesel โรงไฟน้ำมัน 4 power 55 Fuel','Solar โรงไฟแสงอาทิตย์ 4 power 12','Nuclear โรงไฟนิวเคลียร์ 4 power 140 Uranium','Accumulator ระบบสำรองไฟ 5 reserve','Tokamak โรงไฟฟิวชัน 6 power 320 Helium','Academy สถาบัน 2 school','Park สวนสาธารณะ 1 park','Harbour ท่าเรือ 4 dock','Airport สนามบิน 4 air','Control ศูนย์ควบคุม 5 logic','Station_house สถานีรถไฟ 3 train']){
+ let [id,th,a,kind,p,fuel]=s.split(' ');add(id,th,+a,kind,{supply:+p||0,fuel})}
+const entries=Object.entries,keys=Object.keys,sum=o=>Object.values(o).reduce((s,v)=>s+v,0),clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),has=(o,c)=>entries(c).every(([k,v])=>(o[k]||0)>=v),give=(o,c,m=1)=>{for(let k in c){o[k]=(o[k]||0)+c[k]*m;if(o[k]<0)throw Error('underflow '+k)}}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+const BRANCH=['Production','Transport','Energy','Civilization','Engineering','Digital','Space']
+const topics=[
+'Gathering Masonry Nutrition Orchards Textiles Ceramics Hydraulics Joinery Stonecraft Division_of_labour',
+'Prospecting Tinning Agriculture Carbonisation Casting Glazing Herding Weaving Axles Caravans',
+'Ironworking Coke Milling Manuscripts Gearing Rigging Transmission Mechanics Education Navigation',
+'Excavation Steelmaking Boilers Steam_power Assembly Railways Conveyors Machining Electrification Infrastructure',
+'Drilling Refining Polymers Extraction Electrolysis Wiring Motors Mobility Flight Renewables',
+'Crystals Doping Lithography Semiconductors Brine_storage Cells Sensing Circuits Computing Networks',
+'Carbon_science Metallurgy Gas_capture Cooling Superconductivity Intelligence Autonomy Flight_control Containment Nanotechnology',
+'Life_support Separation Cryofuels Propulsion Launch Guidance Habitats Colonisation Orbital_science Deep_space']
+const thTopics=['การรวบรวม ก่อหิน โภชนาการ ทำสวน สิ่งทอ ดินเผา จัดการน้ำ งานไม้ เครื่องมือหิน แบ่งแรงงาน','สำรวจแร่ ดีบุก เพาะปลูก เผาถ่าน หล่อโลหะ เคลือบดิน ปศุสัตว์ ทอผ้า เพลาเกวียน คาราวาน','เหล็ก ถ่านหิน การโม่ การเขียน ทดเฟือง ผูกเชือก ส่งกำลัง กลไก การศึกษา การนำทาง','ขุดเจาะ เหล็กกล้า หม้อไอน้ำ พลังไอน้ำ การประกอบ รถไฟ สายพาน ขึ้นรูป ไฟฟ้า โครงสร้างพื้นฐาน','ขุดน้ำมัน กลั่นน้ำมัน พอลิเมอร์ สกัดแร่ แยกด้วยไฟฟ้า เดินสาย มอเตอร์ ยานยนต์ การบิน พลังงานสะอาด','ผลึก เจือสาร พิมพ์ลาย สารกึ่งตัวนำ เกลือระเหย เซลล์พลังงาน ตรวจจับ วงจร ประมวลผล เครือข่าย','คาร์บอน โลหกรรม แยกก๊าซ ทำความเย็น ตัวนำยิ่งยวด ปัญญาประดิษฐ์ ระบบอิสระ ควบคุมการบิน กักพลาสมา นาโนเทค','ชีววิถี แยกสาร เชื้อเพลิงเย็น ขับดัน ส่งจรวด นำวิถี ที่พักอวกาศ ตั้งอาณานิคม วิทยาการวงโคจร ห้วงอวกาศ']
+const TECH=topics.flatMap((row,a)=>row.split(' ').map((name,i)=>{
+ let item=A[a][a===0?[0,1,2,3,4,5,6,8,9,9][i]:i===9?[0,10,7,9,10,10,12,13][a]:i]
+ return {name,th:thTopics[a].split(' ')[i],item,a,i,branch:[0,4,2,3,4,1,0,a>3?5:1,a===7?6:4,a===7?6:3][i],prev:a*10+i-1}
+}))
+function goal(g,index=g.tech){let t=TECH[index];if(!t)return {};let c={[t.item]:Math.max(1,Math.ceil(ECON.demand[t.a]*ECON.difficulty[g.diff]*(t.i===9?1.5:1)*(t.item==='Tools'?.65:1)))}
+ if(t.i===9)c[['Meal','Cheese','Book','Machine','Car','Robot','Fusion','Colony'][t.a]]=Math.ceil(c[t.item]/3)
+ return c}
+function advance(g,full){
+ if(g.sandbox||g.tech>=80)return 'Endless'
+ if(g.tech>=19&&!full)return 'Full game'
+ let c=goal(g);if(!has(g.inv,c))return 'Missing input'
+ give(g.inv,c,-1);give(g.used,c);g.tech++;g.medals.push(g.tech);g.age=Math.min(7,Math.floor(g.tech/10));g.end=g.tech===80
+ if(g.tech%10===0)g.events.age++
+ return 'OK'
+}
+function colonize(g){let c={Rocket:1,Colony:1,Propellant:2};if(g.luma||g.age<7||!pay(g,c))return false;g.luma=true;g.launch=g.time;return true}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+function planFor(k,need=1){
+ let order=[],counts={}
+ function visit(item,n,ancestors){
+  if(ancestors.includes(item))throw Error('Circular recipe')
+  let r=R.find(v=>v.out===item)
+  if(!r)return
+  let cycles=Math.ceil(n/r.q)
+  for(let child in r.input)visit(child,r.input[child]*cycles,ancestors.concat(item))
+  if(!counts[item])order.push(r)
+  counts[item]=(counts[item]||0)+n
+ }
+ visit(k,need,[]);return order.map(r=>({r,n:counts[r.out]}))
+}
+function jobs(g){
+ let jobs=[0,0,0,0,0,0],left=Math.min(g.beds,g.pop)
+ function take(i,n){let v=Math.min(left,n);left-=v;jobs[i]+=v}
+ for(let b of g.build)if(b.status==='Working'&&B[b.id].crew)take(['Farm','Forager','Orchard','Pasture'].includes(b.id)?2:B[b.id].kind==='factory'?3:0,1)
+ take(1,g.build.filter(b=>b.packets.length&&b.packets[0].m===0).length)
+ take(4,g.fac?.school||0);take(5,g.fac?.logic||0);jobs[0]+=left;return jobs
+}
+function contract(g){
+ let goods=keys(I).filter(k=>I[k].age<=g.age&&k!=='Food'&&I[k].age>=Math.max(0,g.age-1)),round=Math.floor(g.time/300)
+ let k=goods[Math.floor(rand(g.seed,round,2)*goods.length)],q=g.age+2
+ return {k,q,round,reward:Math.ceil(q*I[k].price*1.45),town:['Arden','Noma','Vale','Iria'][round%4]}
+}
+function deliver(g){let {k,q,reward,round}=contract(g)
+ if(!g.fac.trade||g.contract===round||!has(g.inv,{[k]:q})||offer(g,k).left<q)return false
+ give(g.inv,{[k]:q},-1);give(g.used,{[k]:q});g.coins+=reward;g.sold[k]=(g.sold[k]||0)+q;g.contract=round;return true}
+const extraCosts={Lodge:{Basket:1},Market:{Brick:1},Canal:{Tile:2},Academy:{Book:2},Station_house:{Carriage:1},Harbour:{Hull:2},Airport:{Plane:1},Control:{Server:2},Accumulator:{Battery:2},Tokamak:{Fusion:2}}
+function jobSummary(){let labels=opt.lang==='th'?['แรงงาน','ขนส่ง','เกษตรกร','ช่างฝีมือ','วิจัย','วิศวกร']:['Labour','Porters','Farmers','Artisans','Scholars','Engineers'];return jobs(g).map((n,i)=>n?pill(labels[i]+' '+n):'').join('')}
+function suggestions(){
+ let order=['Hut','Logging_camp','Quarry','Forager','Hut','Timber_yard','Hut','Workbench']
+ let need={};return order.find(id=>{need[id]=(need[id]||0)+1;return g.build.filter(b=>b.id===id).length<need[id]})
+}
+let planItem='Tools'
+function productionPlan(){
+ return select('planItem',keys(I).filter(k=>I[k].age<=g.age).map(k=>[k,tr(k)]),planItem)+title('Build chain')+planFor(planItem,goal(g)[planItem]||1).map(({r,n})=>tile('find:'+r.out,(g.build.some(b=>b.r===r.index)?'✓ ':'')+tr(r.id),tr(r.out)+' ×'+n+' · '+r.t+'s<br>'+fmt(r.input),thumb(r.id))).join('')
+}
+function townOrder(){let o=contract(g);return title(o.town+' · '+(300-g.time%300)+'s')+needs({[o.k]:o.q})+row(btn('contract',tr('Deliver')+' +'+o.reward+' C','flag','gold',g.contract===o.round))+row(btn('plan:'+o.k,'Build chain','Build'))}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+const pk=(x,y,p=0)=>p*1000000+y*1000+x
+function rand(seed,x,y){let h=Math.imul(seed^Math.imul(374761393,x)^Math.imul(668265263,y),1274126177);h=Math.imul(h^h>>>13,1597334677);return ((h^h>>>16)>>>0)/4294967296}
+const tiles=new Map()
+function terrain(g,x,y,p=0){
+ let key=g.seed+'|'+p+'|'+(x>>4)+'|'+(y>>4)
+ if(!tiles.has(key)){if(tiles.size>180)tiles.clear();tiles.set(key,[])}
+ let a=tiles.get(key),idx=(x&15)+(y&15)*16;if(a[idx])return a[idx]
+ let n=rand(g.seed,x,y),h=rand(g.seed+9,x,y),dx=x-32,dy=y-32,d=Math.hypot(dx,dy),river=dx-5.9-1.6*Math.sin(dy*.44+g.seed%4)-.31*dy,
+ bio=p?'Luma':d<4?'Meadow':Math.abs(river)<1.28?'River':Math.abs(river)<1.95?'Beach':y<10?'Snow':x<12?'Desert':y>55?'Ocean':y>52?'Beach':(dx<-7&&dy<-2||y<19)?'Highlands':Math.sin(x*.45)+Math.sin(y*.6)>.25?'Forest':'Meadow'
+ let wet=bio==='Ocean'||bio==='River',node=wet?'Water':p?n<.4?'Regolith':'':bio==='Beach'||bio==='Desert'?n<.22?'Clay':'':bio==='Highlands'?n<.56?'Stone':'':n<(bio==='Forest'?.68:.24)?'Wood':n<.74?'':n<.82?'Fruit':n<.92?'Fibre':'Stone'
+ if(d<3.9&&!p)node=({'-2,0':'Wood','0,-2':'Stone','2,0':'Fruit','0,2':'Fibre','-2,2':'Clay','2,-2':'Wood','-3,-1':'Wood','-1,-3':'Stone','3,1':'Fruit'})[[dx,dy]]||''
+ if(!dx&&!dy)node=''
+ return a[idx]={bio,node,n,h,wet,ore:['Copper','Tin','Iron','Coal','Ore','Quartz','Oil','Lithium'][Math.floor(h*8)]}
+}
+function start(seed=17,diff=1,sandbox=false){return {v:2,seed:seed|0,diff,sandbox,free:sandbox,tech:sandbox?80:0,age:sandbox?7:0,end:false,luma:sandbox,size:64,inv:{Wood:6,Stone:4,Food:10},used:{},made:{},gathered:{},build:[],grid:{},roads:{},zones:{},cool:{},medals:[],events:{age:0,auto:0,block:0,tutorial:1},person:[32,32],pop:1,cap:200,beds:1,mood:100,time:0,feed:0,coins:0,sold:{},pollution:0,charge:0,power:[0,0],demand:[0,0],id:0,shipments:0,waste:0}}
+function harvest(g,x,y,p=0){let k=pk(x,y,p),t=terrain(g,x,y,p),r=t.node
+ if(!r||g.grid[k]||g.cool[k]>g.time||g.zones[k]==='Reserve'||x<0||y<0||x>=g.size||y>=g.size||sum(g.inv)>=g.cap)return false
+ let c={[r]:Math.min(3,g.cap-sum(g.inv))};give(g.inv,c);give(g.gathered,c);g.cool[k]=g.time+8;g.person=[x,y];return true}
+function pay(g,c){if(g.free)return true;if(!has(g.inv,c))return false;give(g.inv,c,-1);give(g.used,c);return true}
+function cost(id){let b=B[id],a=b.age,c={Wood:3+a,Stone:2+a};if(id==='Hut')return {Wood:4,Stone:2};if(a>0)c[['','Tools','Bronze','Gear','Steel','Cable','Chip','Alloy'][a]]=a;return {...c,...extraCosts[id]}}
+function canPlace(g,x,y,p,id){
+ let b=B[id],k=pk(x,y,p)
+ return b&&x>=0&&y>=0&&x<g.size&&y<g.size&&!(x===32&&y===32)&&!g.grid[k]&&!g.roads[k]&&(!g.zones[k]||g.zones[k]==='Housing'&&id==='Hut')&&!terrain(g,x,y,p).wet&&g.age>=b.age&&(!p||g.luma)&&(!b.lunar||p)}
+function place(g,id,x,y,p=0,rot=0){if(!canPlace(g,x,y,p,id)||!pay(g,cost(id)))return null
+ let d=B[id],b={uid:++g.id,id,x,y,p,rot,r:d.recipes[0]??null,buf:{},out:{},packets:[],prio:1,level:1,progress:0,status:'Working',paused:false,mode:p?13:0,fuel:0,paid:g.free?{}:cost(id),limit:0,total:0}
+ g.build.push(b);g.grid[pk(x,y,p)]=b.uid;g.dirty=true;if(d.recipes.length)g.events.auto++;return b}
+function upgradeCost(b){return {Wood:4*b.level,Stone:3*b.level,...(B[b.id].age?{Tools:b.level}:{})}}
+function upgrade(g,b){let c=upgradeCost(b);if(b.level>=5||!pay(g,c))return false;if(!g.free)give(b.paid,c);b.level++;return true}
+function demolish(g,b){if(!g.build.includes(b))return false;give(g.inv,b.paid);give(g.used,b.paid,-1);give(g.inv,b.buf);give(g.inv,b.out);for(let q of b.packets)give(g.inv,{[q.k]:q.n});delete g.grid[pk(b.x,b.y,b.p)];g.build.splice(g.build.indexOf(b),1);g.dirty=true;return true}
+function relocate(g,b,x,y){if(!canPlace(g,x,y,b.p,b.id)||b.packets.length)return false;delete g.grid[pk(b.x,b.y,b.p)];b.x=x;b.y=y;g.grid[pk(x,y,b.p)]=b.uid;return true}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+const fluids=['Fuel','Oil','Water','Helium','Hydrogen','Oxygen','Milk','Steam','Propellant']
+function route(g,b){
+ let m=b.mode,d=Math.abs(32-b.x)+Math.abs(32-b.y),path=[[b.x,b.y]],x=b.x,y=b.y
+ if(b.p)m=13
+ if(m!==11&&!b.p){
+ let seen=new Set([pk(x,y)]),queue=[{x,y,path}],i=0,near=false
+ while(i<queue.length&&i<500){let f=queue[i++]
+ if(f.x===32&&f.y===32){path=f.path;d=path.length-1;if(path[1])m=g.roads[pk(...path[1])]?.mode??m;break}
+ for(let [u,v] of [[f.x-1,f.y],[f.x+1,f.y],[f.x,f.y-1],[f.x,f.y+1]]){
+ let k=pk(u,v),rd=g.roads[k];if(seen.has(k)||(!rd&&(u!==32||v!==32)))continue
+ if(rd&&f.path.length===1)near=true
+ seen.add(k);queue.push({x:u,y:v,path:f.path.concat([[u,v]])})}}
+ if(near&&path.length===1)return null
+ }
+ if(path.length===1)path.push([32,32])
+ let mode=MODES[m];if(!mode||d>mode[7]||m===6&&!g.train||m===8&&!g.dock||m===11&&!g.air)return null
+ return {m,path,dt:b.p?30:Math.max(1,Math.ceil(mode[4]*Math.max(4,d)/12)),cap:mode[3],energy:mode[6]}}
+function roads(g,path,mode,type,filter=''){
+ if(path.some(([x,y])=>x<0||y<0||x>=g.size||y>=g.size)||!MODES[mode]||MODES[mode][2]>g.age||!path.length)return false
+ let cells=[...new Set(path.map(([x,y])=>pk(x,y)))].filter(k=>!g.grid[k]&&k!==pk(32,32))
+ if(!cells.length||cells.some(k=>{let x=k%1000,y=k/1000|0;return k<0||x>=g.size||y>=g.size||g.zones[k]||terrain(g,x,y).wet&&!['Bridge','Tunnel'].includes(type)&&mode!==8}))return false
+ let c={Stone:cells.length*(1+MODES[mode][5])};if(!pay(g,c))return false
+ for(let k of cells){let old=g.roads[k];if(old?.paid){give(g.inv,{Stone:old.paid});give(g.used,{Stone:old.paid},-1)}
+ g.roads[k]={mode,type,filter,paid:g.free?0:1+MODES[mode][5]}}
+ return true}
+function inbound(b,k){let s=b.buf[k]||0;for(let q of b.packets)if(q.in&&q.k===k)s+=q.n;return s}
+function arrivals(g,b){
+ for(let i=b.packets.length-1;i>=0;i--){let q=b.packets[i];if(q.left>0)q.left--;if(q.left>0)continue
+ if(!q.in&&g.stock+q.n>g.cap)continue
+ if(!q.in)g.stock+=q.n
+ give(q.in?b.buf:g.inv,{[q.k]:q.n});b.packets.splice(i,1);g.shipments+=q.n}
+}
+function freight(g,b,r,link){
+ if(b.packets.length)return
+ let input=r?r.input:{[B[b.id].fuel]:1},k=keys(b.out).find(k=>b.out[k]>0),into=false
+ if(!k||b.flip){let want=keys(input).filter(j=>inbound(b,j)<input[j]*3&&g.inv[j]>0).sort((u,v)=>inbound(b,u)/input[u]-inbound(b,v)/input[v])[0];if(want){k=want;into=true}}
+ if(!k)return
+ if(link.m===9&&!fluids.includes(k)){b.status='Disconnected';return}
+ let n=Math.min(link.cap,into?Math.min(g.inv[k],input[k]*3-inbound(b,k)):b.out[k])
+ let lanes=link.path.slice(1,-1).map(v=>pk(...v))
+ for(let cell of lanes){let road=g.roads[cell];if(road.filter&&road.filter!==k){b.status='Disconnected';return}
+ n=Math.min(n,MODES[road.mode][3]-(g.lanes[cell]||0))}
+ if(n<=0){b.status='Output full';return}
+ for(let cell of lanes)g.lanes[cell]=(g.lanes[cell]||0)+n
+ give(into?g.inv:b.out,{[k]:n},-1);if(into)g.stock-=n
+ b.packets.push({k,n,in:into,left:link.dt,dt:link.dt,m:link.m,path:link.path});b.flip=!into
+}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+function census(g){
+ let h={};for(let b of g.build){if(!b.paused){let k=B[b.id].kind;h[k]=(h[k]||0)+b.level}}
+ g.beds=1+(h.house||0)*2;g.cap=200+(h.store||0)*400+g.age*250;g.fac=h;g.train=h.train||0;g.dock=h.dock||0;g.air=h.air||0
+ g.happy=clamp(76+4*(h.park||0)+Math.min(g.tech,10)+(g.inv.Water?6:0)+(g.inv.Tools?8:0)-Math.floor(g.pollution/5),15,100)
+ g.mood=g.inv.Food||g.inv.Meal?g.happy:35
+ if(g.time%15===0&&g.pop<g.beds&&g.mood>=50&&(g.age<2||g.inv.Water)){
+ g.pop++;if(g.age>=2)pay(g,{Water:1})}
+ g.feed+=g.pop*ECON.food/60
+ if(g.feed>=1){let k=g.inv.Food?'Food':'Meal';if(g.inv[k])pay(g,{[k]:1});g.feed-=1}
+ if(g.time%60===0&&g.pop>=g.beds&&g.mood>=60&&has(g.inv,{Wood:10,Stone:6})){
+ for(let k in g.zones)if(g.zones[k]==='Housing'&&!g.grid[k]&&place(g,'Hut',k%1000,Math.floor(k/1000)%1000,+k>=1000000?1:0))break}
+ if(g.time%60===0)g.pollution=Math.max(0,g.pollution-1-(h.park||0)*3)
+ if(g.time%300===0)g.sold={}
+}
+function offer(g,k){let sold=g.sold[k]||0,limit=10+g.age*5;return {left:limit-sold,price:Math.max(1,Math.round(I[k].price*clamp(1.1+rand(g.seed+Math.floor(g.time/300),keys(I).indexOf(k),17)*.4-sold/limit*.6,.75,1.5)))}}
+function sell(g,k,n){let o=offer(g,k);if(!g.fac.trade||n<=0||n>o.left||!has(g.inv,{[k]:n}))return false;give(g.inv,{[k]:n},-1);give(g.used,{[k]:n});g.coins+=o.price*n;g.sold[k]=(g.sold[k]||0)+n;return true}
+function generate(g,b,d){
+ if(d.fuel&&b.fuel<=0){if(!b.buf[d.fuel]){b.status='Missing input';return}
+ give(b.buf,{[d.fuel]:1},-1);give(g.used,{[d.fuel]:1});b.fuel=60;if(d.age>=3&&d.age<5)g.pollution+=2}
+ b.fuel--;g.power[+(d.age>2)]+=d.supply*b.level;b.status='Working'
+}
+function allocate(g,i,n){g.demand[i]+=n;if(g.left[i]>=n){g.left[i]-=n;return true}
+ if(i&&g.charge+g.left[i]>=n){g.charge-=n-g.left[i];g.left[i]=0;return true}return false}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+function step(g){
+ g.time++;census(g);g.power=[0,0];g.demand=[0,0];g.stock=sum(g.inv);g.lanes={}
+ if(g.dirty){g.build.sort((a,b)=>b.prio-a.prio);g.dirty=false}
+ for(let b of g.build){arrivals(g,b);let d=B[b.id];if(b.paused){b.status='Paused';continue}
+ if(d.supply)generate(g,b,d)}
+ g.left=g.power.slice();let workers=Math.min(g.beds,g.pop)+Math.floor(g.tech/10)*2
+ for(let b of g.build){
+ if(b.paused)continue;let d=B[b.id],r=R[b.r];if(!r&&!d.fuel)continue
+ let link=route(g,b)
+ if(!link){b.status='Disconnected';continue}
+ if(link.energy&&!allocate(g,1,link.energy)){b.status='No power';continue}
+ freight(g,b,r,link)
+ if(!r)continue
+ if(b.limit&&g.inv[r.out]>=b.limit){b.status='Paused';continue}
+ if((b.out[r.out]||0)+r.q>ECON.buffer*b.level){if(b.status!=='Output full')g.events.block++;b.status='Output full';continue}
+ if(!has(b.buf,r.input)){b.status='Missing input';continue}
+ if(d.crew>workers){b.status='No workers';continue}
+ if(d.power&&!allocate(g,+(d.age>2),d.power)){b.status='No power';continue}
+ workers-=d.crew
+ let t=terrain(g,b.x,b.y,b.p)
+ let bonus=(t.ore===r.out||t.bio==='Forest'&&r.out==='Wood'||t.bio==='Highlands'&&r.out==='Stone'?1.25:1)*(g.fac.irrigate&&['Grain','Food','Fruit'].includes(r.out)?1.35:1)
+ b.eff=(1+(b.level-1)*.35+g.tech*.009+Math.min(3,g.fac.school||0)*.05)*bonus*(g.mood<50?.65:1)*(g.fac.rest?1.1:1)*(g.fac.logic&&d.age>=3?1.15:1)
+ b.status='Working';b.progress+=b.eff
+ if(b.progress+1e-7>=r.t){b.progress=Math.max(0,b.progress-r.t);give(b.buf,r.input,-1);give(g.used,r.input);give(b.out,{[r.out]:r.q});give(g.made,{[r.out]:r.q});b.total+=r.q;if(b.id==='Recycler')g.pollution=Math.max(0,g.pollution-1)}
+ }
+ g.charge=Math.min((g.fac.reserve||0)*600,g.charge+g.left[1]);g.workers=workers
+}
+function tick(g,n=1){for(let i=0;i<n;i++)step(g)}
+function assertBalance(g){
+ let all={};for(let o of [g.inv,g.used,...g.build.flatMap(b=>[b.buf,b.out,...b.packets.map(q=>({[q.k]:q.n}))])]){give(all,o);for(let v of Object.values(o))if(!Number.isInteger(v)||v<0)throw Error('invalid stock')}
+ let supply={Wood:6,Stone:4,Food:10};give(supply,g.made);give(supply,g.gathered)
+ for(let k of new Set([...keys(all),...keys(supply)]))if((all[k]||0)!==(supply[k]||0))throw Error('imbalance '+k+' '+all[k]+' / '+supply[k])
+ return true}
+function sample(a=0){let g=start(17,1,true);g.age=a;g.tech=10*a;g.pop=8
+ let list=[['Hut',30,32],['Warehouse',32,30],['Orchard',31,34],['Timber_yard',34,33],['Well',33,35],['Hut',28,32],['Forager',30,30],['Logging_camp',32,28],['Campfire',33,32],['Hut',29,34]]
+ let main=['Workbench','Foundry','Windmill','Steamworks','Solar','Robotics','Tokamak','Launchpad'][a]
+ list.push([main,34,30],[a>=2?'Windmill':'Lodge',30,28])
+ for(let i=0;i<list.length;i++){let [id,x,y]=list[i];if(i<5&&a)id=R[16*a+i+(a===7?1:0)].id;place(g,id,x,y)}
+ for(let x=26;x<36;x++)if(x!==32&&!g.grid[pk(x,31)])g.roads[pk(x,31)]={mode:a>2?3:0}
+ for(let y=26;y<38;y++)if(y!==32&&!g.grid[pk(32,y)])g.roads[pk(32,y)]={mode:a>2?3:0}
+ tick(g,14);return g}
+
+</script>
+<script>
+// Nova | Tiwat Labs • procedural sprite atlas, local drawing units
+let C
+function col(s){return s[0]==='#'||s.startsWith('rgba')?s:'#'+s}
+function fill(s){C.fillStyle=col(s);C.fill()}
+function el(x,y,w,h,s){C.beginPath();C.ellipse(x,y,w,h,0,0,7);fill(s)}
+function poly(s,...a){C.beginPath();C.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)C.lineTo(a[i],a[i+1]);C.closePath();fill(s)}
+function line(s,w,...a){C.beginPath();C.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)C.lineTo(a[i],a[i+1]);C.lineJoin=C.lineCap='round';C.lineWidth=w;C.strokeStyle=col(s);C.stroke()}
+function rect(x,y,w,h,s,r=0){C.beginPath();C.roundRect(x,y,w,h,r);fill(s)}
+function at(x,y,s,fn,angle=0){C.save();C.translate(x,y);C.rotate(angle);C.scale(s,s);fn();C.restore()}
+function ball(x,y,r,light,dark){let grd=C.createRadialGradient(x-r*.32,y-r*.42,0,x,y,r);grd.addColorStop(0,col(light));grd.addColorStop(.72,col(dark));grd.addColorStop(1,col(dark));C.fillStyle=grd;C.beginPath();C.arc(x,y,r,0,7);C.fill()}
+function shade(w,h){el(3,1,w+3,h+2,'rgba(41,70,38,.12)');el(2,0,w,h,'rgba(41,64,33,.22)')}
+function tree(i,fruit=false,snow=false){
+ shade(18,7);line('694a31',6,0,0,0,-32);line('bd8350',2,-1,-1,-1,-19)
+ if(i%3===0&&!fruit){
+ for(let j=0;j<3;j++){let w=22-j*4,y=-10-j*13
+ el(0,y-4,w,8,'226253');poly(j===2?'60ad69':'38835a',-w,y-5,0,y-35,w,y-5,7,y,0,y+2,-13,y)
+ poly(snow?'f3fff2':'85c65d',-w,y-5,0,y-35,3,y-15,-6,y-10,-9,y-13)
+ poly('2a7058',2,y-15,0,y-35,w,y-5,10,y-2)}return}
+ let p=fruit?['efbf42','c97826','ffe780']:i%4===1?['a3d742','529f49','d4e966']:['77c648','298050','acdf55']
+ for(let [x,y,r] of [[3,-25,19],[-11,-29,14],[12,-34,13],[0,-43,16],[-8,-40,11]]){
+ ball(x,y,r,snow?'f6ffff':p[0],snow?'79babb':p[1]);el(x-5,y-r*.56,r*.32,2.5,snow?'ffffff':p[2])}
+ for(let j=0;j<9;j++){let x=rand(i,j,4)*30-15,y=-22-rand(i,3,j)*23;if(fruit)ball(x,y,3,'ffd377','d84e25');else line(p[2],2,x,y,x+1,y-2)}
+}
+function rock(x,y,w,snow=false){at(x,y,w,()=>{shade(11,4);poly('58666c',-12,-2,-9,-11,2,-16,10,-10,13,-2,5,2,-5,2);poly('93aaa7',-12,-2,-9,-11,2,-14,5,-6,2,1,-5,1);poly(snow?'ffffff':'d7dbbf',-9,-11,0,-17,7,-14,10,-10,4,-7,-3,-8)})}
+function prop(t,i){
+ if(t.node==='Wood'||t.node==='Fruit')tree(i,t.node==='Fruit',t.bio==='Snow')
+ else if(t.node==='Stone'||t.node==='Regolith'){rock(-4,-2,1.35,t.bio==='Snow');rock(8,2,.74);rock(-11,4,.43)}
+ else if(t.node==='Fibre'){shade(10,4);for(let j=-3;j<=3;j++){line('477b45',2,j,0,j*3,-14+j%3);el(j*3,-14+j%3,3,3,j%2?'fffce0':'f5a149')}}
+ else if(t.node==='Clay'){shade(12,4);el(-4,-4,10,6,'b46038');el(5,-3,7,6,'df824a');el(3,-6,4,2,'ffb462')}
+}
+function box(w,h,top,left,right){
+ poly(left,-w,0,0,w*.44,0,w*.44-h,-w,-h)
+ poly(right,0,w*.44,w,0,w,-h,0,w*.44-h)
+ poly(top,-w,-h,0,-w*.44-h,w,-h,0,w*.44-h)
+}
+function chimney(x,y,h){rect(x-5,y-h,10,h,'7a4f3b',2);rect(x-4,y-h,4,h,'bb7750',2);rect(x-7,y-h-3,14,6,'492f2b',2);el(x,y-h-3,7,2,'d69c75')}
+function flag(x,y,f){line('704632',2,x,y,x,y-23);poly(f,x,y-23,x+15,y-20,x+11,y-15,x+15,y-11,x,y-13);ball(x,y-24,2,'fffec4','efad32')}
+function wheel(x,y,r,t,vanes=false){
+ at(x,y,r/12,()=>{if(!vanes){el(0,0,13,13,'694533');el(0,0,10,10,'c48142');el(0,0,8,8,'734b34')}
+ for(let i=0;i<(vanes?4:6);i++)at(0,0,1,()=>{line('693e2c',3,0,0,0,vanes?23:10);if(vanes){poly('fff2c3',1,5,6,8,8,23,1,22);line('dbac62',1,1,16,7,17)}else line('ffca68',2,0,0,0,10)},i*Math.PI/(vanes?2:3))
+ ball(0,0,4,'fff3b1','d89041')},t)
+}
+function human(t,walk=true,hat='bc5934'){
+ shade(6,2);let a=walk?Math.sin(t*8)*2:0
+ line('593f32',3,-2,0,-2+a,-5);line('593f32',3,2,0,2-a,-5)
+ rect(-5,-12,10,9,'325d6d',4);line('ffc487',3,4,-10,6,-7+a);ball(0,-16,6,'ffe4b7','efac72');el(2,-16,1,1.4,'303333')
+ el(0,-20,8,4,hat);el(0,-22,5,4,hat);line('ffdf92',1,-4,-22,1,-23)
+}
+function asset(id,t,rot=0){
+ if(id==='LumaHub'){shade(32,14);box(30,7,'d8defd','7188a3','495775');ball(0,-19,24,'a7fcff','4d66b6');el(0,-5,25,7,'abadde');line('e3f6ff',2,-20,-19,-8,-35,0,-42,8,-35,20,-19);flag(0,-40,'eb6b45');return}
+ let d=B[id]||{age:0},a=d.age,i=[...id].reduce((v,k)=>v+k.charCodeAt(0),0),tint=['e76c3b','2c9690','457bad','a34f39','4c90ae','6887ca','765ab9','4197c6'][a]
+ if(id==='Observatory'||id==='Luma_mine'||id==='Star_mill'||id==='Prism_fab'){
+ box(24,9,'a2bdd3','62698d','3c4572')
+ if(id==='Observatory'){ball(0,-17,19,'d2eeff','677baf');at(-3,-21,1,()=>{rect(-6,-38,12,42,'49516d',3);rect(-4,-35,6,33,'ecebf2',2);el(0,-36,10,6,'2a3859');el(0,-37,7,3,'55cdfa')},.72)}
+ else {for(let j=-1;j<=1;j++){let x=11*j,h=(id==='Luma_mine'?28:44)-10*Math.abs(j);poly('6963cf',x-6,-9,x,-h,x+8,-8,x,-4);poly('88ecff',x-6,-9,x,-h,x,-4);line('fff1fd',1,x-6,-9,x,-h)}}
+ return}
+ if(id==='Coal_plant'||id==='Steamworks'||id==='Blast_furnace'||id==='Foundry'||id==='Refinery'){box(25,15,'ac6842','c97140','935033');for(let j=0;j<2;j++){chimney(-10+18*j,-15,26+j*12);line('f6d59b',4,-13+18*j,-35-j*12,-7+18*j,-35-j*12)}rect(-16,-7,12,10,'622e2a',3);el(-10,-1,4,4,'ffab32');wheel(12,-3,8,t);return}
+ let farm=['Farm','Orchard','Flax_field','Forager','Pasture'].includes(id)
+ shade(29,12)
+ if(id==='Campfire'){for(let j=0;j<7;j++)rock(12*Math.cos(j*.9),5*Math.sin(j*.9),.35);for(let j=0;j<3;j++){let h=18-j*4+Math.sin(9*t+j)*4;poly(['dc4929','fe8c26','ffda49'][j],-9+j*2,0,2,-h,9-j*2,0,0,5)}return}
+ if(farm){box(26,3,'9c5f35','744b37','543926');for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)at((x-y)*9,(x+y)*4-4,.42,()=>{if(id==='Orchard')tree(2,true);else{el(0,0,9,4,'547631');for(let j=-1;j<2;j++){line('609539',4,j,0,j*5,-13);el(j*5,-13,4,6,i%2?'ffc932':'b6dc57')}}});return}
+ if(id==='Solar'){for(let j=0;j<3;j++)at(0,j*10-12,1,()=>{box(20,4,'3a7399','eeefdb','60778c');for(let k=-2;k<3;k++)line('81c0e1',1,k*4-9,k*2-9,k*4+9,k*2+1)});return}
+ if(id==='Well'||d.kind==='mine'&&a<3&&!['Logging_camp','Hunter_lodge'].includes(id)){el(0,-2,20,11,'876a50');el(0,-6,20,11,'c9bca0');el(0,-6,15,7,id==='Well'?'49a6b7':'4b4d49');for(let j of [-1,1])line('754130',4,j*15,-6,j*15,-28);line('8e5a34',5,-18,-28,18,-28);line('dcb468',2,0,-27,0,-6);wheel(13,-17,7,t);if(id!=='Well')rock(-13,3,.7);return}
+ if(id==='Launchpad'||id==='Starport'){
+ box(26,7,'e6e4cf','a5b8c3','697886');let y=t%10>8?-Math.pow(t%10-8,3)*32:0
+ at(0,y,1,()=>{poly('fa6839',-8,-8,0,12+5*Math.sin(t*12),8,-8);poly('c84332',-17,-3,-9,-30,9,-30,17,-3,0,-9);rect(-10,-57,20,49,'dae6ec',9);rect(-8,-55,11,45,'fffdf1',6);poly('f25b39',-10,-48,0,-69,10,-48);ball(0,-36,6,'91eaff','295583')});return}
+ let mill=id==='Windmill'||id==='Flour_mill',hub=id==='Hub',factory=a===3||a===2&&!mill&&d.kind!=='house'
+ let w=hub?29:mill?17:21+(i%4),h=hub?29:mill?44:16+i%8
+ if(a>3)h=24+i%22
+ box(w+3,5,'b98555','987055','6f523d')
+ at(0,-5,1,()=>{
+ box(w,h,'fbe7b5',a>3?'f5f5ef':factory?'cc7852':'ffe3a4',a>3?'93acba':factory?'994f39':'dba56a')
+ for(let j of [-1,1]){line(a>3?'54788c':'94512e',3,j*(w-2),0,j*(w-2),-h);line(a>3?'44688a':'75462e',3,0,w*.44-1,j*w,0)}
+ let door=rot%2?-1:1
+ at(0,0,door===1?1:1,()=>{
+ rect(door*w*.46-6,-10,12,15,'764433',5);rect(door*w*.46-4,-8,8,13,'ad6539',4);el(door*w*.46+2,0,1,1,'ffdf77')
+ for(let j=0;j<(a>3?3:1);j++){rect(-door*w*.46-5,-10-j*8,10,8,'634641',2);rect(-door*w*.46-4,-9-j*8,8,5,a>3?'4adeec':'ffbc47',1);line('85523a',1,-door*w*.46,-9-j*8,-door*w*.46,-4-j*8)}})
+ at(0,-h,1,()=>{
+ if(a>3){box(w+2,5,tint,'5ac3ca','3a6b90');if(i%3===0||id==='Tokamak'){el(0,-6,w*.73,w*.35,'68899e');ball(0,-12,w*.56,'d5ffff',tint);el(-5,-18,4,2,'ffffff')}else{box(12,12,'fcfbdf','b4cec9','7086a0');line('394160',2,4,-12,4,-26);ball(4,-27,3,'fff9aa','ff6442')}return}
+ if(factory||id==='Hut'||id==='Logging_camp')chimney(11,-2,25)
+ let v=w+6,j=hub?32:mill?28:21,light=id==='Hut'||id==='Lodge'?'edab45':a===0&&i%2?'3f9e88':tint,dark=light==='edab45'?'b26825':light==='3f9e88'?'236558':a===2?'325878':'ab452a'
+ poly('734331',-v,0,0,16,v,0,0,-16)
+ poly(light,-v,-3,0,-j-8,0,12,-8,11);poly(dark,0,12,0,-j-8,v,-3,15,7)
+ for(let k=1;k<=4;k++){let z=k/5;line('rgba(255,241,170,.32)',2,-v*z,(-j-8)*(1-z)-3*z,0,(-j-8)*(1-z)+12*z)}
+ line('ffcf72',2,-v,-3,0,-j-8);line('794631',2,-v,-2,0,14,v,-2)
+ if(hub||id==='Market')flag(0,-j-7,'f25437')
+ if(mill)wheel(-4,10,15,t*.7,true);if(id==='Watermill'||factory)wheel(14,10,10,t)
+ })
+ })
+ if(id==='Logging_camp'||id==='Timber_yard')for(let j=0;j<3;j++){line('7c4226',7,-19+j*4,6-j*3,-4+j*4,12-j*3);el(-19+j*4,6-j*3,3,3,'ffda8a')}
+ if(a===5){line('f9ad30',5,17,6,23,-10,29+Math.sin(t*2)*6,-4);ball(23,-10,4,'f5edb3','865738')}
+ if(factory||id==='Hut')for(let j=0;j<3;j++){let k=(t*.43+j/3)%1;el(12+9*k,-48-k*24,2+5*k,3+4*k,'rgba(255,250,224,'+(.67-k*.65)+')')}
+}
+const sprites=new Map()
+function stamp(key,x,y,s,paint){
+ if(!sprites.has(key)){let old=C,can=makeCanvas(180,240);C=can.getContext('2d');C.scale(2,2);C.translate(45,100);paint();C=old;sprites.set(key,can)}
+ C.drawImage(sprites.get(key),x-45*s,y-100*s,90*s,120*s)
+}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+const biomeColor={Meadow:'aedb72',Forest:'86c567',River:'51bec0',Ocean:'379db8',Beach:'f5d98f',Snow:'dfede7',Desert:'ebbf72',Highlands:'8fbb6b',Luma:'aba7d1'}
+function project(cam,x,y){let u=x-cam.x,v=y-cam.y;for(let i=0;i<cam.rot;i++)[u,v]=[-v,u];return [cam.cx+(u-v)*40*cam.z,cam.cy+(u+v)*20*cam.z]}
+function unproject(cam,x,y){let a=(x-cam.cx)/40/cam.z,b=(y-cam.cy)/20/cam.z,u=(a+b)/2,v=(b-a)/2;for(let i=0;i<cam.rot;i++)[u,v]=[v,-u];return [Math.round(cam.x+u),Math.round(cam.y+v)]}
+function diamond(color){poly(color,-41,0,0,-21,41,0,0,21)}
+let cachedGround
+function scene(ctx,g,cam,W,H,t,ui={}){
+ C=ctx;let {z,p}=cam
+ rect(0,0,W,H,p?'837fb1':'64bdc5')
+ let key=[W,H,z,p,cam.x,cam.y,cam.rot,cam.cx,cam.cy,g.id,g.build.length,g.size,g.rev,ui.grid,...(ui.ghost||[])].join('/')
+ let list,ground
+ if(cachedGround?.g===g&&cachedGround.key===key){({list,ground}=cachedGround)}
+ else{
+ ground=makeCanvas(Math.ceil(W*1.35),Math.ceil(H*1.35));C=ground.getContext('2d');C.scale(1.35,1.35)
+ let pts=[[-100,-110],[W+100,-110],[-100,H+150],[W+100,H+150]].map(v=>unproject(cam,...v));list=[];let idx=new Map(g.build.map(b=>[b.uid,b]))
+ let xs=pts.map(v=>v[0]),ys=pts.map(v=>v[1])
+ for(let x=Math.max(0,Math.min(...xs));x<=Math.min(g.size-1,Math.max(...xs));x++)for(let y=Math.max(0,Math.min(...ys));y<=Math.min(g.size-1,Math.max(...ys));y++){
+ let [u,v]=project(cam,x,y);if(u< -60*z||u>W+60*z||v< -44*z||v>H+130*z)continue
+ let k=pk(x,y,p),s=terrain(g,x,y,p),b=idx.get(g.grid[k]),rd=g.roads[k],hub=x===32&&y===32
+ list.push({u,v,k,x,y,s,b,rd,hub})
+ at(u,v,z,()=>{
+ diamond(biomeColor[s.bio]);diamond(s.n<.5?'rgba(255,244,155,'+(.16*s.h)+')':'rgba(29,104,83,'+(.10*s.h)+')')
+ if(s.wet){
+ 
+ for(let [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]])if(!terrain(g,x+dx,y+dy,p).wet){let [a,c]=project(cam,x+dx,y+dy);a=(a-u)/z;c=(c-v)/z;line('c5f4d7',3,a,0,0,c)}
+ }else if(!b&&!hub&&!rd){
+ for(let j=0;j<4;j++){let X=rand(j,x,y)*38-19,Y=rand(j+8,x,y)*16-8;el(X,Y,1.8,1,s.h>.8?'fff8bc':'rgba(63,124,61,.32)');if(s.h<.35&&z>.6)line('rgba(51,126,47,.47)',1,X-2,Y-3,X,Y,X+2,Y-4)}
+ }
+ if(rd||b||hub){diamond(rd?.mode>=3?'879099':'dcad69');if(!rd||rd.mode<3){diamond('rgba(255,229,148,.46)');for(let i=0;i<4;i++)el(13-i*9,s.n*12-6,2,1,'cb9c5d')}}
+ if(g.zones[k])diamond(g.zones[k]==='Reserve'?'rgba(0,116,90,.44)':'rgba(92,127,229,.5)')
+ if(ui.grid){line('rgba(255,255,221,.52)',1,-40,0,0,-20,40,0)}
+ if(ui.ghost?.has(k))diamond('rgba(255,252,197,.68)')
+ })
+ }
+ for(let {u,v,x,y,rd} of list)if(rd)for(let [a,c] of [[1,0],[-1,0],[0,1],[0,-1]]){
+ if(!g.roads[pk(x+a,y+c,p)]&&!g.grid[pk(x+a,y+c,p)]&&(x+a!==32||y+c!==32))continue
+ let [U,V]=project(cam,x+a,y+c);if(rd.mode>=3){line('39464b',17*z,u,v,(U+u)/2,(V+v)/2);line('929b97',11*z,u,v,(U+u)/2,(V+v)/2);line('43555a',6*z,u,v,(U+u)/2,(V+v)/2)}}
+ list.sort((a,b)=>a.v-b.v);cachedGround={key,ground,list,g}
+ }
+ C=ctx;C.drawImage(ground,0,0,W,H)
+ for(let {u,v,s,rd} of list)if(s.wet&&!rd){let m=Math.sin(t+s.h*10)*7*z;line('95e4d6',1.6*z,u-10*z+m,v,u+m,v-z,u+5*z+m,v);line('70d4d2',1.8*z,u-6*z-m,v+4*z,u+5*z-m,v+4*z)}
+ for(let {u,v,k,x,y,s,b,rd,hub} of list){
+ if(b||hub){
+ let id=b?.id||(p?'LumaHub':'Hub'),rot=(b?.rot||0)+cam.rot,sc=z*(hub?1.19:1)
+ if(z>.62&&!b?.paused&&(['Windmill','Watermill','Flour_mill','Launchpad','Starport','Hut','Campfire','Robotics'].includes(id)||B[id]?.age===3&&g.build.length<120))at(u,v,sc,()=>asset(id,b?.paused?0:t,rot))
+ else stamp(id+rot,u,v,sc,()=>asset(id,1,rot))
+ if(b&&ui.overlay){let ok=b.status==='Working',txt=ui.overlay===1?['Working','Missing input','Output full','No power','No workers','Disconnected','Paused'].indexOf(b.status):0
+ at(u,v-52*z,1,()=>{el(0,0,11,11,ok?'285f46':'b55338');C.font='bold 14px sans-serif';C.textAlign='center';C.fillStyle='white';C.fillText(ui.overlay===2?String(B[id].supply||-B[id].power||0):ui.overlay===3?String(b.mode):['✓','?','≡','ϟ','♙','×','Ⅱ'][txt],0,5)})}
+ }else if(!rd&&s.node&&!s.wet&&!(g.cool[k]>g.time)){
+ let i=Math.floor(s.h*12),scale=z*(.73+s.n*.46)
+ if(s.node==='Wood'&&z>.68)u+=Math.sin(t*1.4+i)*1.15
+ stamp(s.node+(s.bio==='Snow'?'s':'')+i,u,v,scale,()=>prop(s,i))
+ }
+ }
+ for(let b of g.build){if(b.p!==p)continue
+ if(ui.overlay===3){let [u,v]=project(cam,b.x,b.y),[a,c]=project(cam,32,32);line('rgba(255,255,225,.58)',2,u,v,a,c)}
+ for(let q of b.packets){
+ let f=clamp((q.dt-q.left+(ui.frac||0))/q.dt,0,1);if(q.in)f=1-f;let j=f*(q.path.length-1),i=Math.min(q.path.length-2,Math.floor(j)),[x,y]=q.path[i],[a,c]=q.path[i+1],[u,v]=project(cam,x+(a-x)*(j-i),y+(c-y)*(j-i))
+ if(u< -50||v< -50||u>W+50||v>H+50)continue
+ let frame=Math.floor(t*6)%6
+ stamp('vehicle'+q.m+'-'+frame,u,v,z*.85,()=>{if(q.m<1)human(frame/6);else if([1,6,7,12].includes(q.m)){rect(-14,-13,27,12,q.m===6?'324c5f':'c66632',3);wheel(-8,-1,4,frame/6);wheel(8,-1,4,frame/6)}
+ if(q.m===11){line('335369',3,-11,-14,11,-14);el(0,-14,6,4,'fbf4ca')}
+ if(q.m===13){poly('e35433',-9,-2,0,-26,9,-2);rect(-5,-17,10,14,'f9eecc',3)}
+ at(0,q.m<1?-21:-8,1,()=>box(6,6,'ffd885','bc682e','884829'))})}}
+ let [u,v]=project(cam,...g.person);at(u+17*z,v+9*z,z*1.12,()=>human(t,false,'305e5a'))
+ for(let i=0;i<Math.min(g.pop-1,12);i++){let f=t*.4+i*2.56,[x,y]=project(cam,32+Math.sin(f)*3,31+Math.cos(f*1.4)*2);at(x,y,z,()=>human(t,true,i%2?'b54331':'f2b437'))}
+ if(ui.preview)for(let b of ui.preview){let [x,y]=project(cam,b.x,b.y);C.globalAlpha=.72;at(x,y,z,()=>asset(b.id,t,b.rot));C.globalAlpha=1}
+ let grad=C.createRadialGradient(W*.48,H*.43,H*.2,W*.48,H*.43,Math.max(H,W)*.72);grad.addColorStop(0,'rgba(255,255,180,.03)');grad.addColorStop(1,'rgba(8,53,53,.28)');C.fillStyle=grad;C.fillRect(0,0,W,H)
+}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+const langs={'en':'English','th':'ไทย','zh-Hans':'简体中文','zh-Hant':'繁體中文',ja:'日本語',ko:'한국어',es:'Español','pt-BR':'Português',fr:'Français',de:'Deutsch',it:'Italiano',ru:'Русский',id:'Indonesia',vi:'Tiếng Việt',tr:'Türkçe'}
+const phrases=`New world|Continue|Load world|Sandbox|Settings|Build|Logistics|Research|City|Statistics|Menu|Back|Start|Save|Rotate|Confirm|Cancel|Move|Upgrade|Remove|Pause|Resume|Shop|Language|Wood|Stone|Food|Water|Tools|Hut|Warehouse|Stone Age|Bronze Age|Medieval Age|Industrial Age|Modern Age|Digital Age|Future Age|Space Age|Working|Missing input|Output full|No power|No workers|Disconnected|Paused|World seed|Relaxed|Standard|Expert|Gather|Restore|Full game|Inventory|Power|Population|Next age|Select|Map|Sound|Night|Offline|Close
+สร้างโลก|เล่นต่อ|โหลดโลก|สร้างอิสระ|ตั้งค่า|ก่อสร้าง|ขนส่ง|วิจัย|เมือง|สถิติ|เมนู|กลับ|เริ่มเกม|บันทึก|หมุน|ยืนยัน|ยกเลิก|ย้าย|อัปเกรด|รื้อ|หยุด|เดินเครื่อง|ร้านค้า|ภาษา|ไม้|หิน|อาหาร|น้ำ|เครื่องมือ|กระท่อม|โกดัง|ยุคหิน|ยุคสำริด|ยุคกลาง|ยุคอุตสาหกรรม|ยุคสมัยใหม่|ยุคดิจิทัล|ยุคอนาคต|ยุคอวกาศ|กำลังทำงาน|ขาดวัตถุดิบ|ขาออกเต็ม|พลังงานไม่พอ|ขาดแรงงาน|ไม่ได้เชื่อมต่อ|หยุดอยู่|รหัสโลก|สบาย ๆ|ปกติ|ท้าทาย|เก็บ|คืนสิทธิ์|เกมเต็ม|คลัง|พลังงาน|ประชากร|ยุคถัดไป|เลือก|แผนที่|เสียง|กลางคืน|ออฟไลน์|ปิด
+新世界|继续|加载世界|沙盒|设置|建造|物流|研究|城市|统计|菜单|返回|开始|保存|旋转|确认|取消|移动|升级|拆除|暂停|继续|商店|语言|木材|石头|食物|水|工具|小屋|仓库|石器时代|青铜时代|中世纪|工业时代|现代|数字时代|未来|太空时代|生产中|缺料|已满|缺电|缺人|未连接|暂停中|世界种子|轻松|标准|专家|采集|恢复|完整版|库存|能源|人口|下一时代|选择|地图|音效|夜间|离线|关闭
+新世界|繼續|載入世界|沙盒|設定|建造|物流|研究|城市|統計|選單|返回|開始|儲存|旋轉|確認|取消|移動|升級|拆除|暫停|繼續|商店|語言|木材|石頭|食物|水|工具|小屋|倉庫|石器時代|青銅時代|中世紀|工業時代|現代|數位時代|未來|太空時代|生產中|缺料|已滿|缺電|缺人|未連接|已暫停|世界種子|輕鬆|標準|專家|採集|還原|完整版|庫存|能源|人口|下一時代|選擇|地圖|音效|夜間|離線|關閉
+新しい世界|続ける|ロード|サンドボックス|設定|建設|物流|研究|都市|統計|メニュー|戻る|開始|保存|回転|決定|キャンセル|移動|強化|撤去|一時停止|再開|ストア|言語|木材|石|食料|水|道具|小屋|倉庫|石器時代|青銅器時代|中世|産業時代|現代|デジタル時代|未来|宇宙時代|稼働中|材料不足|満杯|電力不足|人手不足|未接続|停止中|シード|簡単|標準|上級|採集|復元|完全版|在庫|動力|人口|次の時代|選択|地図|音声|夜間|オフライン|閉じる
+새 세계|계속|불러오기|샌드박스|설정|건설|물류|연구|도시|통계|메뉴|뒤로|시작|저장|회전|확인|취소|이동|강화|철거|일시정지|재개|상점|언어|목재|돌|식량|물|도구|오두막|창고|석기 시대|청동기 시대|중세|산업 시대|현대|디지털 시대|미래|우주 시대|작동 중|재료 부족|가득 참|전력 부족|일손 부족|연결 끊김|정지|세계 시드|여유|표준|전문가|수집|복원|전체 게임|재고|에너지|인구|다음 시대|선택|지도|소리|야간|오프라인|닫기
+Nuevo mundo|Continuar|Cargar mundo|Creativo|Ajustes|Construir|Logística|Investigar|Ciudad|Estadísticas|Menú|Volver|Empezar|Guardar|Girar|Confirmar|Cancelar|Mover|Mejorar|Demoler|Pausa|Reanudar|Tienda|Idioma|Madera|Piedra|Comida|Agua|Herramientas|Choza|Almacén|Edad de Piedra|Edad de Bronce|Edad Media|Industrial|Moderna|Digital|Futuro|Espacial|Activo|Faltan insumos|Lleno|Sin energía|Sin personal|Sin conexión|En pausa|Semilla|Fácil|Normal|Experto|Recoger|Restaurar|Juego completo|Inventario|Energía|Población|Siguiente era|Elegir|Mapa|Sonido|Noche|Sin conexión|Cerrar
+Novo mundo|Continuar|Carregar|Criativo|Opções|Construir|Logística|Pesquisa|Cidade|Estatísticas|Menu|Voltar|Iniciar|Salvar|Girar|Confirmar|Cancelar|Mover|Melhorar|Demolir|Pausar|Retomar|Loja|Idioma|Madeira|Pedra|Comida|Água|Ferramentas|Cabana|Armazém|Idade da Pedra|Idade do Bronze|Idade Média|Industrial|Moderna|Digital|Futuro|Espacial|Ativo|Falta material|Cheio|Sem energia|Sem pessoal|Desconectado|Pausado|Semente|Fácil|Padrão|Perito|Coletar|Restaurar|Jogo completo|Estoque|Energia|População|Próxima era|Selecionar|Mapa|Som|Noite|Offline|Fechar
+Nouveau monde|Continuer|Charger|Créatif|Réglages|Construire|Transport|Recherche|Ville|Statistiques|Menu|Retour|Jouer|Sauver|Pivoter|Confirmer|Annuler|Déplacer|Améliorer|Démolir|Pause|Reprendre|Boutique|Langue|Bois|Pierre|Vivres|Eau|Outils|Cabane|Entrepôt|Âge de pierre|Âge du bronze|Moyen Âge|Industrie|Moderne|Numérique|Futur|Espace|Actif|Manque de stock|Plein|Sans énergie|Sans ouvriers|Déconnecté|En pause|Graine|Facile|Normal|Expert|Récolter|Restaurer|Jeu complet|Stock|Énergie|Population|Ère suivante|Choisir|Carte|Son|Nuit|Hors ligne|Fermer
+Neue Welt|Weiter|Laden|Kreativ|Optionen|Bauen|Logistik|Forschung|Stadt|Statistik|Menü|Zurück|Start|Sichern|Drehen|Bestätigen|Abbrechen|Versetzen|Ausbauen|Abreißen|Pause|Fortsetzen|Shop|Sprache|Holz|Stein|Nahrung|Wasser|Werkzeug|Hütte|Lager|Steinzeit|Bronzezeit|Mittelalter|Industrie|Moderne|Digitalzeit|Zukunft|Raumfahrt|Aktiv|Material fehlt|Voll|Kein Strom|Keine Arbeiter|Getrennt|Pausiert|Startwert|Leicht|Standard|Profi|Sammeln|Wiederherstellen|Vollversion|Bestand|Energie|Einwohner|Nächste Ära|Wählen|Karte|Ton|Nacht|Offline|Schließen
+Nuovo mondo|Continua|Carica|Creativa|Opzioni|Costruisci|Logistica|Ricerca|Città|Statistiche|Menu|Indietro|Inizia|Salva|Ruota|Conferma|Annulla|Sposta|Migliora|Demolisci|Pausa|Riprendi|Negozio|Lingua|Legno|Pietra|Cibo|Acqua|Attrezzi|Capanna|Magazzino|Età della pietra|Età del bronzo|Medioevo|Industriale|Moderna|Digitale|Futuro|Spazio|Attivo|Manca materiale|Pieno|Senza energia|Senza operai|Scollegato|In pausa|Seme|Facile|Normale|Esperto|Raccogli|Ripristina|Gioco completo|Scorte|Energia|Popolazione|Era seguente|Scegli|Mappa|Audio|Notte|Offline|Chiudi
+Новый мир|Продолжить|Загрузить|Песочница|Настройки|Строить|Логистика|Наука|Город|Статистика|Меню|Назад|Начать|Сохранить|Повернуть|Принять|Отмена|Перенести|Улучшить|Снести|Пауза|Продолжить|Магазин|Язык|Дерево|Камень|Пища|Вода|Инструменты|Хижина|Склад|Каменный век|Бронзовый век|Средневековье|Промышленность|Современность|Цифровой век|Будущее|Космос|Работает|Нет сырья|Заполнено|Нет энергии|Нет рабочих|Нет связи|Пауза|Код мира|Легко|Обычно|Эксперт|Собрать|Вернуть|Полная игра|Запасы|Энергия|Население|Новая эра|Выбрать|Карта|Звук|Ночь|Офлайн|Закрыть
+Dunia baru|Lanjut|Muat dunia|Kreatif|Setelan|Bangun|Logistik|Riset|Kota|Statistik|Menu|Kembali|Mulai|Simpan|Putar|Terima|Batal|Pindah|Tingkatkan|Bongkar|Jeda|Lanjut|Toko|Bahasa|Kayu|Batu|Makanan|Air|Alat|Pondok|Gudang|Zaman Batu|Zaman Perunggu|Abad Pertengahan|Industri|Modern|Digital|Masa depan|Antariksa|Aktif|Bahan kurang|Penuh|Tanpa daya|Kurang pekerja|Terputus|Dijeda|Benih|Santai|Standar|Ahli|Ambil|Pulihkan|Gim lengkap|Stok|Daya|Penduduk|Era berikut|Pilih|Peta|Suara|Malam|Luring|Tutup
+Thế giới mới|Tiếp tục|Tải thế giới|Sáng tạo|Cài đặt|Xây dựng|Vận tải|Nghiên cứu|Thành phố|Thống kê|Menu|Quay lại|Bắt đầu|Lưu|Xoay|Xác nhận|Hủy|Di chuyển|Nâng cấp|Phá dỡ|Dừng|Tiếp tục|Cửa hàng|Ngôn ngữ|Gỗ|Đá|Thức ăn|Nước|Dụng cụ|Lều|Kho|Thời đồ đá|Thời đồ đồng|Trung cổ|Công nghiệp|Hiện đại|Kỹ thuật số|Tương lai|Vũ trụ|Hoạt động|Thiếu nguyên liệu|Đầy|Thiếu điện|Thiếu người|Mất kết nối|Đã dừng|Hạt giống|Dễ|Tiêu chuẩn|Chuyên gia|Thu thập|Khôi phục|Trọn bộ|Kho|Năng lượng|Dân số|Thời kế|Chọn|Bản đồ|Âm thanh|Đêm|Ngoại tuyến|Đóng
+Yeni dünya|Devam|Dünya yükle|Yaratıcı|Ayarlar|İnşa|Lojistik|Araştırma|Şehir|İstatistik|Menü|Geri|Başla|Kaydet|Döndür|Onayla|İptal|Taşı|Yükselt|Yık|Duraklat|Sürdür|Mağaza|Dil|Odun|Taş|Yemek|Su|Alet|Kulübe|Depo|Taş Devri|Tunç Çağı|Orta Çağ|Sanayi|Modern|Dijital|Gelecek|Uzay|Çalışıyor|Malzeme yok|Dolu|Enerji yok|İşçi yok|Bağlantı yok|Durdu|Tohum|Kolay|Standart|Uzman|Topla|Geri yükle|Tam oyun|Stok|Enerji|Nüfus|Sonraki çağ|Seç|Harita|Ses|Gece|Çevrimdışı|Kapat`.split('\n').map(s=>s.split('|'))
+const ages=phrases[0].slice(31,39)
+const thai={'Production':'การผลิต','Transport':'ขนส่ง','Energy':'พลังงาน','Civilization':'อารยธรรม','Engineering':'วิศวกรรม','Digital':'ดิจิทัล','Space':'อวกาศ','Blueprint':'พิมพ์เขียว','Reserve':'เขตอนุรักษ์','Housing':'เขตที่พัก','Road':'ถนน','Bridge':'สะพาน','Tunnel':'อุโมงค์','Filter':'ตัวกรอง','Priority':'ลำดับ','Market':'ตลาด','Sell':'ขาย','Undo':'ย้อนกลับ','Redo':'ทำซ้ำ','Tap trees and rocks to gather':'แตะต้นไม้และก้อนหินเพื่อเก็บของ','Place a hut for workers':'สร้างกระท่อมรับคนงาน','Drag a route to the flag':'ลากเส้นทางไปธงกลางเมือง','Tap a tile to place':'แตะช่องที่จะวาง','Storage full':'คลังเต็ม','Save failed':'เซฟไม่สำเร็จ','Slot':'ช่อง','Unlimited':'ไม่จำกัด','Back to title':'กลับหน้าหลัก','Select buildings':'เลือกอาคาร','Reduced motion':'ลดการเคลื่อนไหว','High contrast':'เพิ่มความต่างสี','Vibration':'การสั่น','Performance':'ประหยัดพลังงาน','Endless':'เล่นต่อไม่สิ้นสุด','Achievements':'ความสำเร็จ','Return to Earth':'กลับโลก','Travel to Luma':'เดินทางไปลูมา','Launch':'ปล่อยจรวด','Reset camera':'กลับกลางเมือง','Mechanical':'กลไก','Electric':'ไฟฟ้า','Happiness':'ความสุข','Pollution':'มลพิษ','Research complete':'วิจัยสำเร็จ','Invalid tile':'ตำแหน่งไม่ถูกต้อง','Expand':'ขยายพื้นที่','Stock limit':'ผลิตถึงจำนวน','Route':'เส้นทาง','Rules':'เงื่อนไข','Preview only · no charge':'ทดสอบเท่านั้น ไม่มีการเรียกเก็บเงิน','Trial':'ทดลอง','Test unlock':'ทดสอบปลดล็อก','Choose a free slot':'เลือกช่องว่าง','Overwrite?':'บันทึกทับหรือไม่','Confirm removal':'ยืนยันรื้อถอน','Deposit':'แหล่งแร่','No saves yet':'ยังไม่มีเซฟ','Pin':'ปักหมุด','Clear':'ล้าง','Copy':'คัดลอก','Paste':'วาง','Select a site':'เลือกตำแหน่ง','Deliver':'ส่งมอบ','Requirements':'สิ่งที่ต้องใช้','Restore backup':'กู้เซฟสำรอง','Stored':'บันทึกแล้ว','Power grid':'โครงข่ายไฟฟ้า'}
+function tr(k){let i=phrases[0].indexOf(k),lang=opt.lang;if(i>=0)return phrases[keys(langs).indexOf(lang)]?.[i]||k
+ return moreText(k,lang)||(lang==='th'&&(thai[k]||B[k]?.th||I[k]?.th||TECH.find(t=>t.name===k)?.th))||String(k).replaceAll('_',' ')}
+const num=v=>Number(v).toLocaleString(opt.lang,{maximumFractionDigits:1}),modeName=i=>MODES[i][opt.lang==='th'?1:0]
+
+</script>
+<script>
+// Nova | Tiwat Labs • ordered by item ids, new terms require review
+const goodsText=`木材 石头 食物 水果 纤维 黏土 水 肉 木板 工具 细绳 砖 餐食 兽皮 篮子
+铜 锡 谷物 木炭 青铜 陶器 牛奶 布料 车轮 皮革 货车 瓦 奶酪 斧头
+铁 煤 面粉 纸 齿轮 绳索 传动轴 零件 书 玻璃 面包 钉子 横梁 指南针
+矿石 钢 蒸汽 蒸汽机 机器 铁轨 传送带 螺丝 金属丝 水泥 混凝土 车厢 水泵 阀门
+原油 燃料 塑料 铝土矿 铝 电缆 电机 轮胎 汽车 涡轮 飞机 船体 铀 废料
+石英 硅 晶圆 芯片 锂 电池 传感器 电路板 电脑 机器人 数据 机械臂 太阳能板 服务器
+石墨烯 合金 氦 低温恒温器 超导线圈 智能核心 建造机器人 无人机 聚变组件 晶格 等离子体 光纤 量子模块 模块
+氧 氢 推进剂 推进器 火箭 卫星 居住舱 殖民套件 探测器 空间站 月壤 星尘 棱镜 信标
+#
+木材 石頭 食物 水果 纖維 黏土 水 肉 木板 工具 細繩 磚 餐食 獸皮 籃子
+銅 錫 穀物 木炭 青銅 陶器 牛奶 布料 車輪 皮革 貨車 瓦 乳酪 斧頭
+鐵 煤 麵粉 紙 齒輪 繩索 傳動軸 零件 書 玻璃 麵包 釘子 橫梁 指南針
+礦石 鋼 蒸汽 蒸汽機 機器 鐵軌 輸送帶 螺絲 金屬絲 水泥 混凝土 車廂 水泵 閥門
+原油 燃料 塑膠 鋁土礦 鋁 電纜 馬達 輪胎 汽車 渦輪 飛機 船體 鈾 廢料
+石英 矽 晶圓 晶片 鋰 電池 感測器 電路板 電腦 機器人 資料 機械臂 太陽能板 伺服器
+石墨烯 合金 氦 低溫恆溫器 超導線圈 智慧核心 建造機器人 無人機 核融合組件 晶格 電漿 光纖 量子模組 模組
+氧 氫 推進劑 推進器 火箭 衛星 居住艙 殖民套件 探測器 太空站 月壤 星塵 稜鏡 信標
+#
+木材 石 食料 果物 繊維 粘土 水 肉 板材 道具 ひも レンガ 食事 毛皮 かご
+銅 スズ 穀物 木炭 青銅 陶器 牛乳 布 車輪 革 荷車 瓦 チーズ 斧
+鉄 石炭 小麦粉 紙 歯車 ロープ 軸 部品 本 ガラス パン 釘 梁 羅針盤
+鉱石 鋼 蒸気 蒸気機関 機械 レール ベルト ねじ 針金 セメント コンクリート 車両 ポンプ 弁
+原油 燃料 プラスチック ボーキサイト アルミ ケーブル モーター タイヤ 自動車 タービン 飛行機 船体 ウラン くず鉄
+石英 シリコン ウェハー チップ リチウム 電池 センサー 基板 コンピューター ロボット データ ロボットアーム 太陽光パネル サーバー
+グラフェン 合金 ヘリウム 低温槽 超伝導コイル AIコア 建設ロボット ドローン 核融合部品 格子 プラズマ 光ファイバー 量子素子 モジュール
+酸素 水素 推進剤 推進器 ロケット 衛星 居住区 入植キット 探査機 宇宙基地 レゴリス 星屑 プリズム ビーコン
+#
+목재 돌 식량 과일 섬유 점토 물 고기 널빤지 도구 노끈 벽돌 식사 가죽 바구니
+구리 주석 곡물 숯 청동 도자기 우유 천 바퀴 무두질가죽 수레 기와 치즈 도끼
+철 석탄 밀가루 종이 기어 밧줄 축 부품 책 유리 빵 못 들보 나침반
+광석 강철 증기 증기기관 기계 철로 벨트 나사 철사 시멘트 콘크리트 객차 펌프 밸브
+원유 연료 플라스틱 보크사이트 알루미늄 전선 모터 타이어 자동차 터빈 비행기 선체 우라늄 고철
+석영 규소 웨이퍼 칩 리튬 배터리 센서 회로판 컴퓨터 로봇 데이터 로봇팔 태양광패널 서버
+그래핀 합금 헬륨 저온장치 초전도코일 AI코어 건설로봇 드론 핵융합부품 격자 플라스마 광섬유 양자소자 모듈
+산소 수소 추진제 추진기 로켓 위성 거주지 개척키트 탐사선 우주정거장 표토 별가루 프리즘 신호기
+#
+Madera Piedra Comida Fruta Fibra Arcilla Agua Carne Tabla Herramientas Cordel Ladrillo Ración Piel Cesta
+Cobre Estaño Grano Carbón_vegetal Bronce Cerámica Leche Tela Rueda Cuero Carro Teja Queso Hacha
+Hierro Carbón Harina Papel Engranaje Cuerda Eje Piezas Libro Vidrio Pan Clavo Viga Brújula
+Mineral Acero Vapor Motor_de_vapor Máquina Riel Cinta Tornillo Alambre Cemento Hormigón Vagón Bomba Válvula
+Petróleo Combustible Plástico Bauxita Aluminio Cable Motor Neumático Coche Turbina Avión Casco Uranio Chatarra
+Cuarzo Silicio Oblea Chip Litio Batería Sensor Placa Ordenador Robot Datos Brazo Panel Servidor
+Grafeno Aleación Helio Criostato Bobina_superconductora Núcleo_IA Constructor Dron Fusión Red Plasma Fibra_óptica Cuanto Módulo
+Oxígeno Hidrógeno Propelente Propulsor Cohete Satélite Hábitat Colonia Sonda Estación Regolito Polvo_estelar Prisma Baliza
+#
+Madeira Pedra Comida Fruta Fibra Argila Água Carne Tábua Ferramentas Cordão Tijolo Refeição Pele Cesta
+Cobre Estanho Grão Carvão_vegetal Bronze Cerâmica Leite Tecido Roda Couro Carroça Telha Queijo Machado
+Ferro Carvão Farinha Papel Engrenagem Corda Eixo Peças Livro Vidro Pão Prego Viga Bússola
+Minério Aço Vapor Motor_a_vapor Máquina Trilho Esteira Parafuso Arame Cimento Concreto Vagão Bomba Válvula
+Petróleo Combustível Plástico Bauxita Alumínio Cabo Motor Pneu Carro Turbina Avião Casco Urânio Sucata
+Quartzo Silício Lâmina Chip Lítio Bateria Sensor Placa Computador Robô Dados Braço Painel Servidor
+Grafeno Liga Hélio Criostato Bobina_supercondutora Núcleo_IA Construtor Drone Fusão Malha Plasma Fibra_óptica Quantum Módulo
+Oxigênio Hidrogênio Propelente Propulsor Foguete Satélite Habitat Colônia Sonda Estação Regolito Poeira_estelar Prisma Sinalizador
+#
+Bois Pierre Vivres Fruit Fibre Argile Eau Viande Planche Outils Ficelle Brique Repas Peau Panier
+Cuivre Étain Grain Charbon_de_bois Bronze Poterie Lait Tissu Roue Cuir Charrette Tuile Fromage Hache
+Fer Charbon Farine Papier Engrenage Corde Arbre_moteur Pièces Livre Verre Pain Clou Poutre Boussole
+Minerai Acier Vapeur Machine_à_vapeur Machine Rail Convoyeur Vis Fil Ciment Béton Wagon Pompe Vanne
+Pétrole Carburant Plastique Bauxite Aluminium Câble Moteur Pneu Voiture Turbine Avion Coque Uranium Ferraille
+Quartz Silicium Plaquette Puce Lithium Batterie Capteur Circuit Ordinateur Robot Données Bras Panneau Serveur
+Graphène Alliage Hélium Cryostat Bobine_supraconductrice Cœur_IA Bâtisseur Drone Fusion Réseau Plasma Fibre_optique Quantum Module
+Oxygène Hydrogène Propergol Propulseur Fusée Satellite Habitat Colonie Sonde Station Régolithe Poussière_stellaire Prisme Balise
+#
+Holz Stein Nahrung Obst Faser Ton Wasser Fleisch Brett Werkzeug Schnur Ziegel Mahlzeit Fell Korb
+Kupfer Zinn Getreide Holzkohle Bronze Keramik Milch Stoff Rad Leder Karren Dachziegel Käse Axt
+Eisen Kohle Mehl Papier Zahnrad Seil Welle Teile Buch Glas Brot Nagel Balken Kompass
+Erz Stahl Dampf Dampfmaschine Maschine Schiene Förderband Schraube Draht Zement Beton Waggon Pumpe Ventil
+Erdöl Treibstoff Kunststoff Bauxit Aluminium Kabel Motor Reifen Auto Turbine Flugzeug Rumpf Uran Schrott
+Quarz Silizium Wafer Chip Lithium Batterie Sensor Platine Computer Roboter Daten Roboterarm Solarmodul Server
+Graphen Legierung Helium Kryostat Supraleiterspule KI-Kern Bauroboter Drohne Fusionsteil Gitter Plasma Glasfaser Quant Modul
+Sauerstoff Wasserstoff Raketentreibstoff Triebwerk Rakete Satellit Habitat Kolonie Sonde Station Regolith Sternenstaub Prisma Signalfeuer
+#
+Legno Pietra Cibo Frutta Fibra Argilla Acqua Carne Tavola Attrezzi Spago Mattone Pasto Pelle Cesto
+Rame Stagno Grano Carbonella Bronzo Ceramica Latte Tessuto Ruota Cuoio Carro Tegola Formaggio Ascia
+Ferro Carbone Farina Carta Ingranaggio Corda Albero Pezzi Libro Vetro Pane Chiodo Trave Bussola
+Minerale Acciaio Vapore Motore_a_vapore Macchina Binario Nastro Vite Filo Cemento Calcestruzzo Vagone Pompa Valvola
+Petrolio Carburante Plastica Bauxite Alluminio Cavo Motore Pneumatico Auto Turbina Aereo Scafo Uranio Rottami
+Quarzo Silicio Wafer Chip Litio Batteria Sensore Scheda Computer Robot Dati Braccio Pannello Server
+Grafene Lega Elio Criostato Bobina_superconduttrice Nucleo_IA Costruttore Drone Fusione Reticolo Plasma Fibra_ottica Quanto Modulo
+Ossigeno Idrogeno Propellente Propulsore Razzo Satellite Habitat Colonia Sonda Stazione Regolite Polvere_stellare Prisma Faro
+#
+Дерево Камень Пища Фрукты Волокно Глина Вода Мясо Доска Инструменты Бечёвка Кирпич Обед Шкура Корзина
+Медь Олово Зерно Древесный_уголь Бронза Керамика Молоко Ткань Колесо Кожа Телега Черепица Сыр Топор
+Железо Уголь Мука Бумага Шестерня Верёвка Вал Детали Книга Стекло Хлеб Гвоздь Балка Компас
+Руда Сталь Пар Паровой_двигатель Станок Рельс Конвейер Винт Проволока Цемент Бетон Вагон Насос Клапан
+Нефть Топливо Пластик Боксит Алюминий Кабель Мотор Шина Автомобиль Турбина Самолёт Корпус Уран Лом
+Кварц Кремний Пластина Чип Литий Батарея Датчик Плата Компьютер Робот Данные Манипулятор Панель Сервер
+Графен Сплав Гелий Криостат Сверхпроводник Ядро_ИИ Строитель Дрон Термосинтез Решётка Плазма Оптоволокно Квант Модуль
+Кислород Водород Ракетное_топливо Ускоритель Ракета Спутник Жилище Колония Зонд Станция Реголит Звёздная_пыль Призма Маяк
+#
+Kayu Batu Makanan Buah Serat Tanah_liat Air Daging Papan Alat Benang Bata Hidangan Kulit_mentah Keranjang
+Tembaga Timah Gandum Arang Perunggu Tembikar Susu Kain Roda Kulit Gerobak Genteng Keju Kapak
+Besi Batu_bara Tepung Kertas Roda_gigi Tali Poros Komponen Buku Kaca Roti Paku Balok Kompas
+Bijih Baja Uap Mesin_uap Mesin Rel Sabuk Sekrup Kawat Semen Beton Gerbong Pompa Katup
+Minyak Bahan_bakar Plastik Bauksit Aluminium Kabel Motor Ban Mobil Turbin Pesawat Lambung Uranium Rongsokan
+Kuarsa Silikon Wafer Cip Litium Baterai Sensor Sirkuit Komputer Robot Data Lengan Panel Server
+Grafena Paduan Helium Kriostat Kumparan Inti_AI Pembangun Drone Fusi Kisi Plasma Serat_optik Kuantum Modul
+Oksigen Hidrogen Propelan Pendorong Roket Satelit Habitat Koloni Wahana Stasiun Regolit Debu_bintang Prisma Suar
+#
+Gỗ Đá Thức_ăn Trái_cây Sợi Đất_sét Nước Thịt Ván Dụng_cụ Dây_nhỏ Gạch Bữa_ăn Da_thô Giỏ
+Đồng Thiếc Ngũ_cốc Than_củi Đồng_thau Đồ_gốm Sữa Vải Bánh_xe Da_thuộc Xe_kéo Ngói Phô_mai Rìu
+Sắt Than_đá Bột Giấy Bánh_răng Dây_thừng Trục Linh_kiện Sách Thủy_tinh Bánh_mì Đinh Dầm La_bàn
+Quặng Thép Hơi_nước Máy_hơi_nước Máy_móc Đường_ray Băng_tải Vít Dây_kim_loại Xi_măng Bê_tông Toa_xe Máy_bơm Van
+Dầu_thô Nhiên_liệu Nhựa Bô_xít Nhôm Cáp Động_cơ Lốp Ô_tô Tua_bin Máy_bay Thân_tàu Urani Phế_liệu
+Thạch_anh Silic Phiến_bán_dẫn Chip Liti Pin Cảm_biến Bo_mạch Máy_tính Rô_bốt Dữ_liệu Cánh_tay Tấm_pin Máy_chủ
+Graphene Hợp_kim Heli Bình_lạnh Cuộn_siêu_dẫn Lõi_AI Máy_xây Dron Nhiệt_hạch Mạng_tinh_thể Plasma Sợi_quang Lượng_tử Mô_đun
+Ôxy Hiđrô Nhiên_liệu_tên_lửa Bộ_đẩy Tên_lửa Vệ_tinh Nơi_ở Thuộc_địa Tàu_dò Trạm Đất_đá Bụi_sao Lăng_kính Đèn_hiệu
+#
+Odun Taş Yemek Meyve Lif Kil Su Et Tahta Alet İp Tuğla Öğün Post Sepet
+Bakır Kalay Tahıl Odun_kömürü Bronz Çömlek Süt Kumaş Tekerlek Deri Araba Kiremit Peynir Balta
+Demir Kömür Un Kâğıt Dişli Halat Mil Parça Kitap Cam Ekmek Çivi Kiriş Pusula
+Cevher Çelik Buhar Buhar_makinesi Makine Ray Bant Vida Tel Çimento Beton Vagon Pompa Vana
+Petrol Yakıt Plastik Boksit Alüminyum Kablo Motor Lastik Otomobil Türbin Uçak Gövde Uranyum Hurda
+Kuvars Silisyum Plaka Çip Lityum Pil Sensör Devre Bilgisayar Robot Veri Kol Panel Sunucu
+Grafen Alaşım Helyum Kriyostat Süper_iletken YZ_çekirdeği İnşaat_robotu Dron Füzyon Kafes Plazma Optik Kuantum Modül
+Oksijen Hidrojen İtici_yakıt İtici Roket Uydu Yaşam_alanı Koloni Sonda İstasyon Regolit Yıldız_tozu Prizma İşaretçi`.split('\n#\n').map(a=>a.split(/\s+/).map(s=>s.replaceAll('_',' ')))
+const goodsIDs=keys(I)
+function commodity(lang,k){return goodsText[keys(langs).indexOf(lang)-2]?.[goodsIDs.indexOf(k)]}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+const assistance=`Place a hut for workers|Tap trees and rocks to gather|Tap a tile to place|Drag a route to the flag|Deliver|Build chain|Production|Trial|Test unlock|Preview only · no charge|Back to title|Slot|Choose a free slot|Overwrite?|Invalid tile|Storage full|Blueprint|Road|Bridge|Tunnel|Filter|Priority|Market|Sell|Achievements|Endless
+สร้างกระท่อมรับคนงาน|แตะต้นไม้กับก้อนหินเพื่อเก็บของ|แตะช่องที่จะวาง|ลากเส้นทางไปธงกลางเมือง|ส่งมอบ|สายการผลิต|การผลิต|ทดลอง|ทดสอบปลดล็อก|ทดสอบเท่านั้น ไม่มีการเรียกเก็บเงิน|กลับหน้าหลัก|ช่อง|เลือกช่องว่าง|บันทึกทับหรือไม่|วางตรงนี้ไม่ได้|คลังเต็ม|พิมพ์เขียว|ถนน|สะพาน|อุโมงค์|ตัวกรอง|ลำดับ|ตลาด|ขาย|ความสำเร็จ|เล่นต่อไม่สิ้นสุด
+建造小屋招募工人|点击树木和岩石采集|点击地块放置|拖动路线至旗帜|交付|生产链|生产|试玩|测试解锁|仅供测试，免费|返回标题|存档|选择空位|覆盖？|无法放置|仓库已满|蓝图|道路|桥梁|隧道|过滤|优先级|市场|出售|成就|无尽
+建造小屋招募工人|點擊樹木和岩石採集|點擊地塊放置|拖曳路線至旗幟|交付|生產鏈|生產|試玩|測試解鎖|僅供測試，免費|返回標題|存檔|選擇空位|覆寫？|無法放置|倉庫已滿|藍圖|道路|橋樑|隧道|篩選|優先順序|市場|出售|成就|無盡
+小屋を建てて働き手を呼ぼう|木や岩をタップして採集|マスをタップして配置|旗まで経路をドラッグ|納品|生産工程|生産|体験版|テスト解除|テスト専用・無料|タイトルへ|スロット|空きスロットを選択|上書きしますか？|配置できません|倉庫がいっぱい|設計図|道|橋|トンネル|フィルター|優先度|市場|売却|実績|エンドレス
+오두막을 지어 일꾼을 모으세요|나무와 바위를 눌러 채집하세요|칸을 눌러 배치하세요|깃발까지 경로를 그리세요|납품|생산 공정|생산|체험판|테스트 잠금 해제|테스트 전용 · 무료|처음으로|슬롯|빈 슬롯 선택|덮어쓸까요?|배치 불가|창고 가득 참|설계도|도로|다리|터널|필터|우선순위|시장|판매|업적|무한
+Construye una choza para obreros|Toca árboles y rocas para recoger|Toca una casilla|Traza la ruta hasta la bandera|Entregar|Cadena de producción|Producción|Prueba|Desbloqueo de prueba|Prueba sin cargo|Volver al inicio|Ranura|Elige una ranura libre|¿Sobrescribir?|Casilla no válida|Almacén lleno|Plano|Camino|Puente|Túnel|Filtro|Prioridad|Mercado|Vender|Logros|Infinito
+Construa uma cabana para os trabalhadores|Toque em árvores e pedras|Toque em uma casa do mapa|Trace a rota até a bandeira|Entregar|Linha de produção|Produção|Teste|Desbloqueio de teste|Teste sem cobrança|Voltar ao início|Espaço|Escolha um espaço livre|Substituir?|Local inválido|Armazém cheio|Planta|Estrada|Ponte|Túnel|Filtro|Prioridade|Mercado|Vender|Conquistas|Infinito
+Construisez une cabane pour les ouvriers|Touchez les arbres et les rochers|Touchez une case|Tracez la route au drapeau|Livrer|Chaîne de production|Production|Essai|Déblocage test|Essai gratuit|Retour au titre|Emplacement|Choisir un emplacement libre|Écraser ?|Case invalide|Entrepôt plein|Plan|Route|Pont|Tunnel|Filtre|Priorité|Marché|Vendre|Succès|Infini
+Baue eine Hütte für Arbeiter|Tippe auf Bäume und Felsen|Feld zum Platzieren antippen|Weg zur Fahne ziehen|Liefern|Produktionskette|Produktion|Test|Testfreischaltung|Kostenloser Test|Zum Titel|Platz|Freien Platz wählen|Überschreiben?|Ungültiges Feld|Lager voll|Bauplan|Straße|Brücke|Tunnel|Filter|Priorität|Markt|Verkaufen|Erfolge|Endlos
+Costruisci una capanna per gli operai|Tocca alberi e rocce|Tocca una casella|Traccia il percorso fino alla bandiera|Consegna|Filiera|Produzione|Prova|Sblocco di prova|Prova gratuita|Torna al titolo|Slot|Scegli uno slot libero|Sovrascrivere?|Casella non valida|Magazzino pieno|Progetto|Strada|Ponte|Galleria|Filtro|Priorità|Mercato|Vendi|Obiettivi|Infinito
+Постройте хижину для рабочих|Нажимайте на деревья и камни|Выберите клетку|Протяните путь к флагу|Сдать|Цепочка|Производство|Пробная|Тестовый доступ|Бесплатный тест|В начало|Ячейка|Выберите свободную ячейку|Перезаписать?|Здесь нельзя строить|Склад полон|Чертёж|Дорога|Мост|Тоннель|Фильтр|Приоритет|Рынок|Продать|Достижения|Бесконечность
+Bangun pondok untuk pekerja|Ketuk pohon dan batu|Ketuk petak untuk menaruh|Tarik rute ke bendera|Kirim|Rantai produksi|Produksi|Uji coba|Buka untuk tes|Tes gratis|Kembali ke awal|Slot|Pilih slot kosong|Timpa?|Petak tidak valid|Gudang penuh|Cetak biru|Jalan|Jembatan|Terowongan|Filter|Prioritas|Pasar|Jual|Pencapaian|Tanpa akhir
+Xây lều cho công nhân|Chạm vào cây và đá để thu thập|Chạm ô để đặt|Kéo đường đến lá cờ|Giao|Dây chuyền|Sản xuất|Dùng thử|Mở khóa thử|Thử nghiệm miễn phí|Về màn hình chính|Ô|Chọn ô trống|Ghi đè?|Ô không hợp lệ|Kho đầy|Bản vẽ|Đường|Cầu|Hầm|Bộ lọc|Ưu tiên|Chợ|Bán|Thành tích|Vô tận
+İşçiler için kulübe kur|Ağaçlara ve kayalara dokun|Yerleştirmek için kareye dokun|Rotayı bayrağa sürükle|Teslim et|Üretim zinciri|Üretim|Deneme|Test kilidini aç|Ücretsiz test|Başlığa dön|Yuva|Boş yuva seç|Üzerine yazılsın mı?|Geçersiz kare|Depo dolu|Plan|Yol|Köprü|Tünel|Filtre|Öncelik|Pazar|Sat|Başarılar|Sonsuz`.split('\n').map(a=>a.split('|'))
+const plantTypes='Workshop โรงงาน 工坊 工坊 工房 공방 Taller Oficina Atelier Werkstatt Officina Мастерская Bengkel Xưởng Atölye'.split(' ')
+function moreText(k,lang){
+ let id=keys(langs).indexOf(lang),j=assistance[0].indexOf(k)
+ if(j!==-1)return assistance[id]?.[j]
+ if(id<2)return ''
+ if(I[k])return commodity(lang,k)
+ if(B[k]?.recipes.length)return plantTypes[id]+' · '+commodity(lang,R[B[k].recipes[0]].out)
+ let v=TECH.find(t=>t.name===k)
+ if(v)return phrases[id][7]+' '+(v.i+1)+' · '+commodity(lang,v.item)
+ return ''
+}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+function encode(w){return JSON.stringify(w)}
+function decode(raw){let w=JSON.parse(raw);if(w.v===1){w={...start(w.seed),...w,v:2};w.medals??=[]}
+ if(w.v!==2||!Array.isArray(w.build))throw Error('Invalid save');assertBalance(w);return w}
+function uptime(){
+ if(typeof window==='undefined')return null
+ if(window.GameClock)return Number(window.GameClock.uptime())
+ if(Number.isFinite(window.clockBase))return window.clockBase+performance.now()
+ return null
+}
+function persist(storage,id,w,now){let key='fss.world.'+id,old=storage.getItem(key),data=encode({...w,up:uptime(),stamp:Math.max(w.stamp||0,now)})
+ decode(data);if(old){try{decode(old);storage.setItem(key+'.bak',old)}catch{}}
+ storage.setItem(key,data);storage.setItem('fss.last',String(id))}
+function fetchSave(storage,id,backup=false){let key='fss.world.'+id;try{return decode(storage.getItem(key+(backup?'.bak':'')))}catch{return decode(storage.getItem(key+'.bak'))}}
+function offlineTime(w,now,enabled){let u=uptime(),elapsed=now-w.stamp;if(u!==null&&Number.isFinite(w.up))elapsed=Math.min(elapsed,u-w.up);let s=Math.floor(elapsed/1000);return enabled&&s>0&&s<=30*86400?Math.min(ECON.days,s):0}
+function get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+
+</script>
+<script>
+// Nova | Tiwat Labs • generated audio only
+let ac,beat=0
+function tone(freq=440,len=.09,gain=.035,type='sine'){
+ if(!opt.sound)return
+ try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()
+ let o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.value=freq;a.gain.value=gain;a.gain.exponentialRampToValueAtTime(.0001,n+len);o.connect(a);a.connect(ac.destination);o.start();o.stop(n+len)}catch{}
+}
+setInterval(()=>{if(ac&&!document.hidden){let f=[196,247,294,370,330,294,247,220][beat++%8]*Math.pow(2,(g.age||0)/12);tone(f,1.8,.021,'triangle');if(beat%4===0)tone(f/2,3,.026);if(beat%7===0)tone(1250,.2,.008);if(g.age>=3&&speed)tone(72,.16,.012,'triangle')}},910)
+
+</script>
+<script>
+// Nova | Tiwat Labs • debug build flag replaced at packaging
+const DEBUG_BUILD=true
+const market={full:DEBUG_BUILD&&get('fss.test',false),status:'',price:'',
+ action(kind){if(DEBUG_BUILD){if(kind==='buy')localStorage.setItem('fss.test','true');if(kind==='reset')localStorage.removeItem('fss.test');this.full=get('fss.test',false);this.status=this.full?'Full game':'Trial';drawUI();return}
+ if(window.webkit?.messageHandlers?.store)window.webkit.messageHandlers.store.postMessage(kind)
+ else if(window.NativeStore)window.NativeStore.request(kind)
+ else this.status='Store unavailable'}}
+window.onStore=(state,price)=>{if(price)market.price=price;market.status=state;if(['verified','revoked'].includes(state))market.full=state==='verified';drawUI()}
+
+</script>
+<script>
+// Nova | Tiwat Labs
+const $=id=>document.getElementById(id),makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),ctx=$('world').getContext('2d')
+const opt={lang:'en',sound:true,low:false,night:false,contrast:false,reduce:false,haptic:false,offline:true,scale:1,text:1,pins:['Wood','Stone','Food'],...get('fss.options',{})}
+let W,H,g=sample(2),home=true,speed=1,lastSpeed=1,page='',slot=0,newBox=false,which=0,ageTab=0,notice,overlay=0,tool=null,undo=[],redo=[],blue=[],selection=[],busy=false,cam={x:32,y:32,z:1.3,p:0,rot:0},frac=0
+const paths={plus:'M12 4v16M4 12h16',play:'M7 4l12 8-12 8z',pause:'M8 5v14M16 5v14',close:'M5 5l14 14M19 5L5 19',folder:'M3 6h7l2 3h9v11H3zM3 10h18',box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',settings:'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4',shop:'M4 9h16l1 12H3zM8 10V7a4 4 0 018 0v3',Build:'M3 5l6-2 6 3 2 4-3 2-3-3-7 12-2-2 6-12zM15 13l6 7',Logistics:'M6 6h11a4 4 0 010 8H7a3 3 0 000 6h11M4 4h3v4H4zM17 18h3v3h-3z',Research:'M9 3h6M10 3v6l-6 10q0 2 2 2h12q2 0 2-2L14 9V3M7 14h10',City:'M2 21h20M4 21V10l6-6 6 6v11M16 12h4v9M8 21v-6h4v6',Statistics:'M4 20h16M6 16v-5M12 16V4M18 16V8',Menu:'M4 6h16M4 12h16M4 18h16',rotate:'M20 11a8 8 0 10-3 7M20 4v7h-7',map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15',minus:'M4 12h16',flag:'M5 21V3l7 2 8-1-2 5 2 5-8 1-7-2',people:'M5 8a4 4 0 108 0 4 4 0 10-8 0M2 20v-2a7 5 0 0114 0v2M16 4a4 4 0 010 8M18 14q4 1 4 6',power:'M14 2L4 14h7l-1 8 10-12h-7z',star:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',undo:'M4 11l6-6M4 11l6 6M4 11h10q7 0 6 9',redo:'M20 11l-6-6M20 11l-6 6M20 11H10q-7 0-6 9'}
+function icon(i){if(!i)return '';return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'}
+function btn(a,label,i='',cls='',off=false){return '<button data-do="'+a+'" class="'+cls+'" aria-label="'+tr(label||a.split(':')[0])+'" '+(off?'disabled':'')+'>'+icon(i)+(label?tr(label):'')+'</button>'}
+function select(id,arr,n){return '<select id="'+id+'">'+arr.map(([k,v])=>'<option value="'+k+'" '+(String(n)===String(k)?'selected':'')+'>'+v+'</option>').join('')+'</select>'}
+const row=(...args)=>'<div class="row">'+args.join('')+'</div>',title=k=>'<h3>'+tr(k)+'</h3>',para=k=>'<p>'+tr(k)+'</p>',pill=k=>'<span class="pill">'+k+'</span>',fmt=c=>entries(c).filter(([k,v])=>v).map(([k,v])=>tr(k)+' ×'+num(v)).join(' · ')||'—',needs=c=>entries(c).map(([k,n])=>'<span class="pill '+(n>(g.inv[k]||0)&&!g.free?'bad':'')+'">'+tr(k)+' '+num(g.inv[k]||0)+'/'+num(n)+'</span>').join(''),bar=(n,d)=>'<progress value="'+n+'" max="'+d+'"></progress>',tile=(a,k,s='',img='')=>'<button class="tile" data-do="'+a+'">'+img+'<span>'+tr(k)+'<small>'+s+'</small></span></button>',age=()=>g.end?'Endless':ages[g.age],active=()=>g.build.find(b=>b.uid===which)
+const thumbs={}
+function thumb(id){if(!thumbs[id]){let c=makeCanvas(158,170),old=C;C=c.getContext('2d');C.translate(79,135);C.scale(1.9,1.9);asset(id,1);C=old;thumbs[id]=c.toDataURL()}return '<img src="'+thumbs[id]+'" alt="">'}
+function toast(k){clearTimeout(notice);$('toast').hidden=false;$('toast').textContent=tr(k);notice=setTimeout(()=>$('toast').hidden=true,2600)}
+function save(){if(!home&&!busy)try{g.view={x:cam.x,y:cam.y,z:cam.z,p:cam.p,rot:cam.rot};g.wasPaused=!speed;persist(localStorage,slot,g,Date.now());return true}catch(e){console.error(e);toast('Save failed')}return false}
+function settings(){return title('Language')+select('lang',entries(langs),opt.lang)+row(...[['sound','Sound'],['night','Night'],['low','Performance'],['contrast','High contrast'],['reduce','Reduced motion'],['haptic','Vibration'],['offline','Offline']].map(([k,v])=>btn('set:'+k,v,'',opt[k]?'selected':'')))+title('UI ×')+select('scale',[.9,1,1.1,1.2].map(v=>[v,v]),opt.scale)+title('Aa ×')+select('text',[.9,1,1.1,1.2].map(v=>[v,v]),opt.text)}
+function slots(create=false){return [0,1,2,3,4,5].map(i=>{let w=get('fss.world.'+i,null);return !create&&!w&&!get('fss.world.'+i+'.bak',null)?'':tile((create?'slot:':'load:')+i,tr('Slot')+' '+(i+1),w?(w.sandbox?tr('Sandbox'):tr(ages[w.age]))+' · '+w.seed+' · '+Math.floor(w.time/60)+' min':'＋')}).join('')||para('No saves yet')}
+function hint(){let next=!g.sandbox&&!g.tech&&suggestions();if(next)return !has(g.inv,cost(next))?tr("Tap trees and rocks to gather")+" · "+fmt(cost(next)):tr("Build")+" · "+tr(next);return !g.sandbox&&!g.build.some(b=>b.id==='Hut')?'Place a hut for workers':!g.sandbox&&!g.events.auto?'Tap trees and rocks to gather':g.tech>=80?(g.end?'Endless':'Sandbox'):tr(TECH[g.tech].name)+' · '+fmt(goal(g))}
+function hud(){
+ let saved=get('fss.last',null)!==null
+ if(home)return '<section class="home"><div class="logo"><em>✦ FROM ✦</em>STONE<br><small>to</small><span>STARS</span></div><nav>'+btn('continue','Continue','play',saved?'gold':'',!saved)+btn('new','New world','plus',saved?'':'gold')+btn('open:Load world','Load world','folder')+btn('box','Sandbox','box')+btn('open:Settings','Settings','settings')+'</nav></section><div class="corner">'+btn('open:Shop','Shop','shop')+'</div><div class="brand">TIWAT LABS · PLAYTEST 0.1</div>'
+ let s='<div id="top">'+btn('open:Research',age(),'flag')+opt.pins.map(k=>btn('open:Inventory',tr(k)+' '+num(g.inv[k]||0))).join('')+btn('open:City',g.pop+'/'+g.beds,'people')+(g.age>=2?btn('open:Power',sum(g.power),'power'):'')+btn('pause','',speed?'pause':'play')+btn('speed',(speed||lastSpeed)+'×')+'</div>'
+ if(tool)return s+'<div class="action">'+btn('cancel','Cancel','close')+(tool.id&&tool.type!=='Move'?btn('turn','Rotate','rotate'):'')+'<b>'+tr(tool.id||tool.type)+' '+(tool.type==='Select buildings'?selection.length:tool.type==='Route'?fmt({Stone:(1+MODES[tool.mode][5])*new Set(tool.path.map(v=>pk(...v)).filter(k=>k!==pk(32,32)&&!g.grid[k])).size}):tool.type==='Build'?fmt(cost(tool.id)):'')+'</b>'+btn('confirm','Confirm','','primary')+'</div><button class="hint" data-do="cancel">'+tr(tool.type==='Route'?'Drag a route to the flag':tool.type==='Select buildings'?'Select buildings':'Tap a tile to place')+'</button>'
+ return s+'<button class="hint" data-do="open:'+(!g.sandbox&&!g.tech&&suggestions()?'Build':'Research')+'">'+icon('star')+tr(hint())+'</button><div id="tools">'+[['map','map'],['rotate','rotate'],['in','plus'],['out','minus'],['undo','undo'],['redo','redo']].map(([k,i])=>btn(k,'',i,'',k==='undo'&&!undo.length||k==='redo'&&!redo.length)).join('')+'</div><nav id="dock">'+['Build','Logistics','Research','City','Statistics','Menu'].map(k=>btn('open:'+k,k,k,page===k?'active':'')).join('')+'</nav>'
+}
+function content(){
+ if(page==='Settings')return settings()
+ if(page==='Load world')return slots()
+ if(page==='New world')return title('World seed')+'<input id="seed" type="number" value="'+Math.floor(10000+Math.random()*90000)+'">'+row(select('difficulty',['Relaxed','Standard','Expert'].map((k,i)=>[i,tr(k)]),1))+title(newBox?'Sandbox':'Choose a free slot')+slots(true)
+ if(page==='Shop')return title('Full game')+para(tr('Trial')+' · I – II')+para('I – VIII · '+tr('Sandbox')+' · '+tr('Endless'))+(DEBUG_BUILD?para('Preview only · no charge')+row(btn(market.full?'reset':'buy',market.full?'Trial':'Test unlock','star','gold'),btn('restore','Restore')):row(btn('buy',market.price||'Full game','','primary',!market.price||market.full),btn('restore','Restore')))+para(market.status||'')
+ if(page==='Menu')return '<div class="stack">'+btn('save','Save','folder','primary')+btn('open:Settings','Settings','settings')+btn('open:Shop','Shop','shop')+btn('open:Load world','Load world','folder')+btn('backup','Restore backup')+btn('home','Back to title')+'</div>'
+ if(page==='Map')return '<canvas id="mini" width="'+g.size+'" height="'+g.size+'"></canvas>'+row(btn('center','Reset camera'),btn('expand',tr('Expand')+' +32','plus','',g.size>=256))+para(tr('World seed')+' '+g.seed)
+ if(page==='Build chain')return productionPlan()
+ if(page==='Build'){
+ let items=keys(B).filter(k=>B[k].age===ageTab).sort((a,b)=>['Hut','Logging_camp','Quarry','Forager','Timber_yard','Workbench','Warehouse'].indexOf(b)>=0&& !['Hut','Logging_camp','Quarry','Forager','Timber_yard','Workbench','Warehouse'].includes(a)?1:0)
+ if(!ageTab)items=['Hut','Logging_camp','Quarry','Forager','Timber_yard','Workbench','Warehouse',...items.filter(k=>!['Hut','Logging_camp','Quarry','Forager','Timber_yard','Workbench','Warehouse'].includes(k))]
+ return select('ageTab',ages.slice(0,g.age+1).map((k,i)=>[i,tr(k)]),ageTab)+row(btn('plan:Tools','Build chain','box'))+items.map(id=>{let d=B[id],r=R[d.recipes[0]];return tile('build:'+id,id,fmt(cost(id))+'<br>'+(r?(sum(r.input)?fmt(r.input)+' → ':'')+tr(r.out)+' ×'+r.q+' / '+r.t+'s':d.supply?'+'+d.supply+' '+tr('Power')+(d.fuel?' · '+tr(d.fuel):''):id==='Hut'?'+2 '+tr('Population'):id==='Warehouse'?'+400 '+tr('Inventory'):tr(id)),thumb(id))}).join('')}
+ if(page==='Research'){
+ let t=TECH[g.tech],c=goal(g)
+ return (t?title(tr(t.name)+' · '+tr(BRANCH[t.branch]))+bar(t.i+1,10)+needs(c)+para(tr('Build')+' · '+tr(R.find(r=>r.out===t.item).id)+' · +0.9% '+tr('Production'))+row(btn('research',t.i===9?'Next age':'Deliver','Research','primary'),btn('plan:'+t.item,'Build chain','Build')):title(g.end?'Endless':'Sandbox'))+(g.age===7?planet():'')+title(ages[g.age])+TECH.slice(g.age*10,g.age*10+10).map((u,i)=>tile('find:'+u.item,(g.tech>u.a*10+i?'✓ ':'')+tr(u.name),fmt(goal(g,u.a*10+i)))).join('')
+ }
+ if(page==='Logistics')return title('Route')+select('mode',MODES.map((m,i)=>[i,modeName(i)+' · '+m[3]*60/m[4]+'/min · '+(1+m[5])+' '+tr('Stone')]).filter(([i])=>MODES[i][2]<=g.age&&i!==13),0)+row(select('roadType',(g.age>=3?['Road','Bridge','Tunnel','Filter']:g.age>=2?['Road','Bridge']:['Road']).map(k=>[k,tr(k)]),'Road'))+select('filter',[['','—'],...keys(I).filter(k=>I[k].age<=g.age).map(k=>[k,tr(k)])],'')+row(btn('route','Route','Logistics','primary'),btn('overlay:3','Map','map'))+para('Drag a route to the flag')+row(btn('overlay:1','Statistics'),btn('overlay:0','Clear'))+(g.age>=5?title('Blueprint')+row(btn('copy','Copy'),btn('paste','Paste','','',!blue.length)):'')
+ if(page==='Power')return ['Mechanical','Electric'].map((v,i)=>title(v)+bar(g.demand[i],g.power[i]||1)+para(g.demand[i]+' / '+g.power[i])).join('')+para(tr('Accumulator')+' '+g.charge)+row(btn('overlay:2','Map'),btn('overlay:0','Clear'))
+ if(page==='City')return title('Population')+jobSummary()+para(g.pop+' / '+g.beds+' · '+tr('Happiness')+' '+g.mood+'% · '+tr('Pollution')+' '+g.pollution)+bar(g.pop,g.beds)+para(tr('Food')+' −'+num(g.pop*.5)+'/min')+row(btn('zone:Housing','Housing'),btn('zone:Reserve','Reserve'),btn('zone:Clear','Clear'))+row(btn('open:Inventory','Inventory','box'),btn('open:Power','Power','power'),btn('open:Market','Market','shop', '',g.age<1))+(g.sandbox?btn('free','Unlimited','star',g.free?'primary':''):'')+(g.age===7?planet():'')
+ if(page==='Market')return !g.fac?.trade?row(btn('open:Build',tr('Build')+' · '+tr('Market'))):title('Civilization Coins · '+g.coins)+townOrder()+row(btn('spend','160 → 10 '+tr('Food'),'','',g.coins<160))+keys(g.inv).filter(k=>g.inv[k]).map(k=>{let o=offer(g,k);return tile('sell:'+k,tr('Sell')+' '+tr(k)+' ×1',o.price+' C · '+o.left)}).join('')
+ if(page==='Inventory')return title(sum(g.inv)+' / '+g.cap)+bar(sum(g.inv),g.cap)+para('Pin')+keys(g.inv).map(k=>tile('pin:'+k,(opt.pins.includes(k)?'★ ':'')+tr(k)+' ×'+g.inv[k],tr(R.find(r=>r.out===k).id))).join('')+row(btn('discard','−10 '+tr(keys(g.inv).sort((a,b)=>g.inv[b]-g.inv[a])[0])))
+ if(page==='Statistics')return title(tr('Production')+' · '+Math.floor(g.time/60)+' min')+para(fmt(g.made))+title(tr('Logistics')+' · '+g.shipments)+row(btn('overlay:1','Map'),btn('overlay:0','Clear'),btn('open:Achievements','Achievements'))+g.build.map(b=>tile('inspect:'+b.uid,b.id,tr(b.status)+' · '+b.total)).join('')
+ if(page==='Achievements')return title(g.medals.length+' / 80')+g.medals.map(n=>pill('★ '+tr(TECH[n-1].name))).join('')
+ if(page==='machine'){let b=active(),d=B[b.id],r=R[b.r],a=route(g,b)
+ return thumb(b.id)+(r?btn('plan:'+r.out,'Build chain','box'):'')+title(tr(b.status)+' · Lv '+b.level)+(r?bar(b.progress,r.t)+para(fmt(r.input)+' → '+tr(r.out)+' ×'+r.q+' / '+r.t+'s')+para('≈ '+num(r.q*60/r.t*(b.status==='Working'?(b.eff||1):0))+'/min · '+tr('Power')+' '+d.power+' · '+tr('Population')+' '+d.crew)+para('IN · '+fmt(b.buf)+'<br>OUT · '+fmt(b.out))+select('recipe',d.recipes.filter(i=>R[i].age<=g.age).map(i=>[i,tr(R[i].out)]),b.r):d.fuel?para(tr(d.fuel)+' '+b.fuel+'s'):'')+
+ (r||d.fuel?title('Logistics')+para((a?modeName(a.m)+' · '+a.dt+'s · '+a.cap:tr('Disconnected'))+' · '+b.packets.map(q=>tr(q.k)+' ×'+q.n).join(' '))+select('modeNow',MODES.map((m,i)=>[i,modeName(i)]).filter(([i])=>MODES[i][2]<=g.age&&(b.p?i===13:i!==13)),b.mode)+row(btn('prio',tr('Priority')+' '+b.prio),btn('toggle',b.paused?'Resume':'Pause')):'')+(g.age>=5&&r&&g.fac.logic?row(btn('limit',tr('Stock limit')+' '+(b.limit||'∞'))):'')+title('Upgrade')+needs(upgradeCost(b))+row(btn('upgrade','Upgrade','plus','primary',b.level>=5),btn('move','Move','','',!!b.packets.length),btn('spin','Rotate','rotate'),btn('remove','Remove'))}
+ if(page==='road')return para(modeName(g.roads[which].mode))+row(btn('unroad','Remove'))
+ return ''
+}
+function planet(){return row(g.luma?btn('travel',cam.p?'Return to Earth':'Travel to Luma','star','gold'):needs({Rocket:1,Colony:1,Propellant:2})+btn('launch','Launch','star','gold'))}
+function mini(){let m=$('mini'),c=m.getContext('2d');for(let y=0;y<g.size;y++)for(let x=0;x<g.size;x++){let k=pk(x,y,cam.p);c.fillStyle=g.grid[k]?'#994126':g.roads[k]?'#68412d':'#'+biomeColor[terrain(g,x,y,cam.p).bio];c.fillRect(x,y,1,1)}c.strokeStyle='#fff';c.strokeRect(cam.x-3,cam.y-3,6,6);m.onclick=e=>{cam.x=e.offsetX/m.clientWidth*g.size;cam.y=e.offsetY/m.clientHeight*g.size;openPage('')}}
+function drawUI(keep=false){
+ let p=$('panel'),pos=keep?p.scrollTop:0
+ document.documentElement.lang=opt.lang;document.documentElement.style.fontSize=(16*opt.text*opt.scale)+'px';document.body.className=(opt.night?'dark ':'')+(opt.contrast?'high':'')
+ $('hud').innerHTML=hud();p.hidden=!page
+ if(page){p.className=home?'center':'';p.innerHTML='<header><h2>'+tr(page==='machine'?active().id:page==='road'?'Route':page)+'</h2>'+btn('close','','close','square')+'</header>'+content();p.scrollTop=pos;if(page==='Map')mini()}
+ else p.innerHTML=''
+}
+function openPage(k){if(k==='Build')ageTab=g.age;page=k;drawUI()}
+
+
+</script>
+<script>
+// Nova | Tiwat Labs
+function resetView(){cam={x:32,y:32,z:clamp(H/520,.94,1.75),p:0,rot:0};page='';undo=[];redo=[];blue=[];overlay=0;tool=null;speed=1;frac=0;selection=[];drawUI()}
+function play(w,i){home=false;slot=i;g=w;if(!g.time)step(g);resetView();if(g.view)Object.assign(cam,g.view);save()}
+async function loadWorld(i,bak=false){if(busy)return;let w;try{w=fetchSave(localStorage,i,bak)}catch{return toast('Save failed')}
+ if((w.sandbox||w.tech>=20)&&!market.full)return openPage('Shop')
+ let n=offlineTime(w,Date.now(),opt.offline&&!bak&&!w.wasPaused);busy=true
+ try{while(n>0){let count=Math.min(n,Math.max(5,Math.floor(6000/(1+w.build.length))));tick(w,count);n-=count;if(n>0){toast(tr('Offline')+' · '+n+'s');await new Promise(r=>setTimeout(r,0))}}}finally{busy=false}
+ play(w,i)}
+function record(fn){let before=encode(g),result=fn();if(!result){g=decode(before);return false}assertBalance(g);undo.push(before);if(undo.length>15)undo.shift();redo=[];return true}
+function rewind(from,to){if(!from.length)return;to.push(encode(g));g=decode(from.pop());speed=0;page='';tool=null;drawUI()}
+function begin(type,extra={}){tool={type,path:[],rot:0,...extra};page='';drawUI()}
+function finish(){
+ if(!tool)return;let o=tool,[x,y]=o.path[0]||[]
+ if(o.type==='Select buildings'){if(!selection.length)return toast('Select buildings');blue=selection.map(b=>({id:b.id,dx:b.x-selection[0].x,dy:b.y-selection[0].y,rot:b.rot,r:b.r,mode:b.mode}));selection=[]}
+ else{
+ if(x===undefined)return toast('Select a site')
+ let ok=record(()=>{
+ if(o.type==='Move')return relocate(g,active(),x,y)
+ if(o.id)return place(g,o.id,x,y,cam.p,o.rot)
+ if(o.type==='Paste')return blue.every(s=>{let b=place(g,s.id,x+s.dx,y+s.dy,cam.p,s.rot);if(!b)return false;b.r=s.r;b.mode=cam.p?13:s.mode;return true})
+ if(o.type==='Route')return roads(g,o.path,o.mode,o.style,o.filter)
+ return o.path.every(([u,v])=>{if(u<0||v<0||u>=g.size||v>=g.size)return false;let k=pk(u,v,cam.p);if(o.type==='Clear')delete g.zones[k];else if(!g.grid[k]&&!g.roads[k]&&!terrain(g,u,v,cam.p).wet)g.zones[k]=o.type;else return false;return true})
+ })
+ if(!ok)return toast(o.id&&!has(g.inv,cost(o.id))&&!g.free?tr('Missing input')+' · '+fmt(cost(o.id)):'Invalid tile')
+ tone(660,.3)
+ }
+ tool=null;drawUI()}
+function command(a){
+ g.rev=(g.rev||0)+1
+ if(busy)return
+ tone(530);if(opt.haptic)navigator.vibrate?.(12)
+ let [k,v]=a.split(':'),b=active()
+ switch(k){
+ case 'close':case 'cancel':tool=null;return openPage('')
+ case 'open':return openPage(v)
+ case 'home':if(!save())return;home=true;g=sample(2);return resetView()
+ case 'continue':return loadWorld(get('fss.last',0))
+ case 'backup':if(confirm(tr('Restore backup')+'?'))return loadWorld(slot,true);break
+ case 'load':if(!home&&!save())return;return loadWorld(+v)
+ case 'new':case 'box':newBox=k==='box';return openPage(newBox&&!market.full?'Shop':'New world')
+ case 'slot':if(newBox&&!market.full)return openPage('Shop');if(get('fss.world.'+v,null)&&!confirm(tr('Overwrite?')))return;return play(start(+$('seed').value,+$('difficulty').value,newBox),+v)
+ case 'save':if(save())toast('Stored');break
+ case 'set':opt[v]=!opt[v];localStorage.setItem('fss.options',encode(opt));break
+ case 'buy':case 'reset':case 'restore':market.action(k);if(!market.full&&!home&&(g.sandbox||g.age>1))command('home');return
+ case 'pause':if(speed){lastSpeed=speed;speed=0}else speed=lastSpeed;break
+ case 'speed':speed=lastSpeed=({1:2,2:4,4:8,8:1})[speed||lastSpeed];break
+ case 'map':return openPage('Map')
+ case 'center':cam.x=cam.y=32;return openPage('')
+ case 'expand':g.size=Math.min(256,g.size+32);break
+ case 'rotate':cam.rot=(cam.rot+1)%4;break
+ case 'in':case 'out':zoom(k==='in'?1.2:1/1.2);break
+ case 'build':return begin('Build',{id:v})
+ case 'turn':tool.rot=(tool.rot+1)%4;break
+ case 'confirm':return finish()
+ case 'route':if(cam.p)return toast('Luma · '+modeName(13));return begin('Route',{mode:+$('mode').value,style:$('roadType').value,filter:$('roadType').value==='Filter'?$('filter').value:''})
+ case 'zone':return begin(v)
+ case 'copy':selection=[];return begin('Select buildings')
+ case 'paste':return begin('Paste')
+ case 'undo':return rewind(undo,redo)
+ case 'redo':return rewind(redo,undo)
+ case 'research':{let r=advance(g,market.full);if(r==='Full game')return openPage('Shop');if(r!=='OK')return toast(r);undo=[];redo=[];tone(784,.6);toast(g.end?'Endless':'Research complete');break}
+ case 'find':{let id=R.find(r=>r.out===v).id;if(g.age<B[id].age)return;if(B[id].lunar&&!cam.p){if(!g.luma){toast('Launch');return openPage('Research')}cam.p=1;cam.x=cam.y=32}return begin('Build',{id})}
+ case 'inspect':which=+v;cam.x=active().x;cam.y=active().y;return openPage('machine')
+ case 'overlay':overlay=+v;return openPage('')
+ case 'launch':if(!colonize(g))return toast('Missing input');undo=[];redo=[];tone(890,1);break
+ case 'travel':cam.p=1-cam.p;cam.x=cam.y=32;return openPage('')
+ case 'free':g.free=!g.free;break
+ case 'toggle':b.paused=!b.paused;break
+ case 'prio':b.prio=(b.prio+1)%4;g.dirty=true;break
+ case 'limit':b.limit=(b.limit+25)%125;break
+ case 'spin':record(()=>{b.rot=(b.rot+1)%4;return true});break
+ case 'upgrade':if(!record(()=>upgrade(g,b)))toast('Missing input');break
+ case 'move':return begin('Move',{id:b.id,rot:b.rot})
+ case 'remove':if(confirm(tr('Confirm removal')+'?')){record(()=>demolish(g,b));return openPage('')}break
+ case 'unroad':record(()=>{let c={Stone:g.roads[which].paid||0};give(g.inv,c);give(g.used,c,-1);delete g.roads[which];return true});return openPage('')
+ case 'pin':if(opt.pins.includes(v))opt.pins=opt.pins.filter(k=>k!==v);else opt.pins=[v,...opt.pins].slice(0,3);localStorage.setItem('fss.options',encode(opt));break
+ case 'discard':{let id=keys(g.inv).sort((a,b)=>g.inv[b]-g.inv[a])[0],c={[id]:Math.min(10,g.inv[id])};if(confirm(tr('Remove')+' '+fmt(c)+'?')){give(g.inv,c,-1);give(g.used,c)}break}
+ case 'plan':planItem=v;return openPage('Build chain')
+ case 'contract':if(!deliver(g))toast('Missing input');break
+ case 'sell':if(!sell(g,v,1))toast('Missing input');break
+ case 'spend':if(g.coins>=160&&sum(g.inv)+10<=g.cap){g.coins-=160;give(g.inv,{Food:10});give(g.gathered,{Food:10})}else toast('Storage full');break
+ }
+ drawUI(true)
+}
+document.addEventListener('click',e=>{let a=e.target.closest('[data-do]')?.dataset.do;if(a)command(a)})
+document.addEventListener('change',e=>{let {id,value}=e.target
+ if(id==='lang'||id==='scale'||id==='text'){opt[id]=id==='lang'?value:+value;localStorage.setItem('fss.options',encode(opt))}
+ else if(id==='planItem')planItem=value
+ else if(id==='ageTab')ageTab=+value
+ else if(id==='modeNow')active().mode=+value
+ else if(id==='recipe'){let b=active();if(b.packets.length||sum(b.out)){toast('Output full')}else{give(g.inv,b.buf);b.buf={};b.progress=0;b.r=+value}}
+ else return;drawUI(true)})
+function tap(x,y){
+ if(home||busy)return
+ if(page)return openPage('')
+ let k=pk(x,y,cam.p),id=g.grid[k]
+ if(tool){
+ if(tool.type==='Select buildings'){let b=g.build.find(v=>v.uid===id);if(b)selection=selection.includes(b)?selection.filter(v=>v!==b):selection.concat(b)}
+ else tool.path=[[x,y]]
+ drawUI();return}
+ if(id){which=id;return openPage('machine')}
+ if(g.roads[k]){which=k;return openPage('road')}
+ if(x===32&&y===32)return openPage('Inventory')
+ let t=terrain(g,x,y,cam.p)
+ if(harvest(g,x,y,cam.p)){tone(710);toast('+ '+tr(t.node));drawUI()}
+ else toast(sum(g.inv)>=g.cap?'Storage full':tr(t.bio)+' · '+tr('Deposit')+' '+tr(t.ore))
+}
+function zoom(m,x=W/2,y=H/2){let [a,b]=unproject(cam,x,y);cam.z=clamp(cam.z*m,.4,2.8);let [c,d]=unproject(cam,x,y);cam.x=clamp(cam.x+a-c,0,g.size-1);cam.y=clamp(cam.y+b-d,0,g.size-1)}
+let pointers=new Map(),pinch=false,dist=0
+const world=$('world'),gap=()=>{let [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+function extend(x,y){let o=tool.path;if(!o.length)o.push([x,y]);let [a,b]=o.at(-1);while(a!==x||b!==y){if(a!==x)a+=Math.sign(x-a);else b+=Math.sign(y-b);o.push([a,b])}}
+world.onpointerdown=e=>{if(home||busy)return;world.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY;pointers.set(e.pointerId,{x,y,X:x,Y:y,drag:false})
+ if(pointers.size>1){pinch=true;dist=gap();if(tool)tool.path=[]}}
+world.onpointermove=e=>{let q=pointers.get(e.pointerId);if(!q)return;let x=e.clientX,y=e.clientY,dx=x-q.x,dy=y-q.y;q.x=x;q.y=y
+ if(pointers.size>=2){let n=gap();if(n>0&&dist>0)zoom(n/dist);dist=n;return}
+ if(pinch)return
+ if(Math.hypot(x-q.X,y-q.Y)>6)q.drag=true;if(!q.drag)return
+ if(tool&&['Route','Housing','Reserve','Clear'].includes(tool.type)){if(!tool.path.length)extend(...unproject(cam,q.X,q.Y));extend(...unproject(cam,x,y));return}
+ let a=(dx/80+dy/40)/cam.z,b=(-dx/80+dy/40)/cam.z;for(let i=0;i<cam.rot;i++)[a,b]=[b,-a];cam.x=clamp(cam.x-a,0,g.size-1);cam.y=clamp(cam.y-b,0,g.size-1)}
+world.onpointerup=world.onpointercancel=e=>{let q=pointers.get(e.pointerId);pointers.delete(e.pointerId);if(q&&!pinch&&!q.drag&&e.type==='pointerup')tap(...unproject(cam,q.x,q.y));else if(tool)drawUI();if(!pointers.size)pinch=false}
+world.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)}
+window.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;let k=({Escape:'close',' ':'pause',b:'open:Build',r:'open:Research',m:'map',z:'undo',y:'redo',Enter:tool?'confirm':''})[e.key];if(k&&(!home||k==='close')){e.preventDefault();command(k)}})
+
+</script>
+<script>
+// Nova | Tiwat Labs
+function resize(){W=innerWidth;H=innerHeight;let d=Math.min(2,devicePixelRatio||1);world.width=W*d;world.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+let previous=0,painted=0,lastHUD=0
+function loop(now){
+ requestAnimationFrame(loop);if(document.hidden||busy)return
+ let dt=Math.min(.5,(now-previous)/1000)
+ if(now-painted<1000/(opt.low?30:60)-1&&painted)return
+ previous=painted=now
+ if(!home){frac+=dt*speed;while(frac>=1){step(g);frac--}
+ if(now-lastHUD>1000&&!tool&&!pointers.size&&!$("hud").matches(":active")){lastHUD=now;$('hud').innerHTML=hud()
+ if(['Statistics','machine','Research','Inventory','City','Power'].includes(page)&&document.activeElement?.tagName!=='SELECT'&&!$('panel').matches(':active'))drawUI(true)}}
+ cam.cx=home&&W>H?W*.652:W*.5;cam.cy=H*.50
+ if(home)cam.z=clamp(H/425,1.14,2.5)
+ let ghost=new Set(tool?.path.map(v=>pk(...v,cam.p))),preview=[]
+ if(tool?.type==='Select buildings')for(let b of selection)ghost.add(pk(b.x,b.y,b.p))
+ if(tool?.path.length){let [x,y]=tool.path[0];if(tool.id)preview.push({x,y,id:tool.id,rot:tool.rot});if(tool.type==='Paste')preview=blue.map(s=>({...s,x:x+s.dx,y:y+s.dy}))}
+ scene(ctx,g,cam,W,H,opt.reduce?0:now*.001,{overlay,grid:!!tool,ghost,preview,frac})
+}
+window.addEventListener('resize',resize);window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(!home&&!busy)loadWorld(slot)})
+setInterval(()=>{if(!document.hidden)save()},30000);resize();drawUI();if(!DEBUG_BUILD)market.action('query');requestAnimationFrame(loop)
+
+</script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{})</script></body></html>
